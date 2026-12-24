@@ -78,10 +78,12 @@ cargo build --release -p fb2-maker
 
 Идея, проверка и все решения: Andrei. Код написан вместе с Claude (Anthropic).
 
+Лицензия [MIT](LICENSE): программу можно использовать, менять и передавать дальше, сохраняя имя автора.
+
 ---
 
 ## English summary
 
 FB2 Maker Lite is a small Windows editor for creating and editing fb2 e-books. Paste a whole book and it cleans the text, finds the chapters and builds a chapter tree you can rearrange by dragging. Footnotes are added with a right click and numbered automatically. It opens fb2, docx and rtf files (also inside zip) and fills in the author, year, description and cover when the document has them. There is a full preview, a check before saving and built-in help. Files are always saved in UTF-8. The interface is in Russian.
 
-Download the zip from [Releases](../../releases), unpack and run, no installation needed. The app is not code-signed, so Windows may show a SmartScreen warning on first start. To build it yourself: install [Rust](https://rustup.rs) and Visual Studio Build Tools, then run `cargo build --release -p fb2-maker`.
+Download the zip from [Releases](../../releases), unpack and run, no installation needed. The app is not code-signed, so Windows may show a SmartScreen warning on first start. To build it yourself: install [Rust](https://rustup.rs) and Visual Studio Build Tools, then run `cargo build --release -p fb2-maker`. License: [MIT](LICENSE).
