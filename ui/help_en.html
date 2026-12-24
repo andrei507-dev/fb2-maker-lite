@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Help</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<nav id="topics" aria-label="Help topics"></nav>
+<main id="page" tabindex="0">
+
+<section id="h-start"><h1>Getting started</h1>
+<p>The program creates fb2 books and edits existing ones. Book details and chapters are on the left. The text of the open chapter is on the right, with its footnotes below.</p>
+<h2>A new book</h2>
+<ol>
+<li>On the “Book” tab, fill in the title, author, year and description. Drag the cover into the box at the top.</li>
+<li>Click “Paste book” and paste the whole text. The program removes stray line breaks and finds the chapters.</li>
+<li>Correct the chapters on the “Chapters” tab and add footnotes.</li>
+<li>Check the result with “Preview” and click “Save”.</li>
+</ol>
+<h2>A book from a Word or rtf document</h2>
+<p>Click “Open” and choose the document. The program finds chapters, footnotes, pictures, author, year and description by itself. Anything it misses you can show it with the mouse: drag it from the text to the left.</p>
+<h2>An existing fb2 book</h2>
+<p>Use the same “Open” button. Make your changes and save.</p>
+<h2>Language</h2>
+<p>The button at the right end of the bottom line switches the program between English and Russian. The text of your book does not change.</p>
+<h2>Opening this help</h2>
+<p>Use the “Help” button or press <kbd>F1</kbd>. Help opens at the topic for the place you are working in. You can keep its window open next to the program. <kbd>Ctrl+F</kbd> searches all of the help, <kbd>Esc</kbd> closes it.</p>
+</section>
+
+<section id="h-book"><h1>Book details</h1>
+<p>Everything on the “Book” tab goes into the description inside the file. Reading apps use it to list and find the book.</p>
+<h2>Cover</h2>
+<ul>
+<li>Drag a file from your computer into the box, or click the box and choose a file.</li>
+<li>If the cover is a picture in the text, drag it with the mouse: the “Book” tab opens by itself. You can also right-click the picture and choose “Use as the cover”.</li>
+<li>The picture moves out of the text so that it does not appear twice. If you need it there too, click “Keep it in the text too” at the bottom.</li>
+<li>JPEG and PNG stay as they are, other pictures are converted to JPEG.</li>
+</ul>
+<h2>Author</h2>
+<p>Put the first and last names in their own fields: books are shelved by last name. If there are several authors, click “Add an author”.</p>
+<h2>Filling in from the text</h2>
+<p>Select the title, author or year in the text and drag it to the right field. Move the mouse over the “Book” tab on the way and it will open. First and last names go to their own fields, and only the year is taken from a longer line. Text is added to the description, other fields are replaced. The text in the book itself stays.</p>
+<h2>Search the web</h2>
+<p>This button opens your browser with a search for the author and title. Copy what you need and paste it into the fields. Choose the search engine with the arrow next to it, the program remembers it.</p>
+<h2>Genre</h2>
+<p>Documents do not contain a genre, so a new book starts with “Contemporary fiction”. Remember to choose your own.</p>
+</section>
+
+<section id="h-chapters"><h1>Chapters</h1>
+<p>The tree on the “Chapters” tab shows how the book is built. Click a line to open the text of that chapter on the right. The arrow on a line folds its subchapters.</p>
+<h2>Order</h2>
+<p>Drag a line with the mouse. A bar shows where the chapter will go. A frame around a line means “inside this chapter”.</p>
+<h2>A new chapter</h2>
+<ul>
+<li>“New chapter” adds one after the open chapter, “Subchapter” adds one inside it.</li>
+<li>If the program missed a chapter, select its heading in the text (a triple click selects the whole line) and drag it to the tree. The text below the heading moves into the new chapter.</li>
+<li>You can also right-click the selection and choose “Make this a new chapter heading”.</li>
+<li>“Start a new chapter here” in the same menu splits the chapter where you clicked, and you type the title yourself.</li>
+</ul>
+<h2>Chapter actions</h2>
+<p>Right-click a line or click its three dots to open the menu.</p>
+<ul>
+<li>“Join with the previous one” helps when the program took an ordinary line for a chapter. The heading becomes a subheading. If the previous chapter is empty, the two headings become one.</li>
+<li>“Move into the previous one” and “Move one level up” change the nesting.</li>
+<li>“Delete” removes the chapter with its text and subchapters. Bring it back with the button at the bottom or <kbd>Ctrl+Z</kbd>.</li>
+</ul>
+<h2>The “empty” mark</h2>
+<p>Such a chapter has no text of its own. Often it is a heading written on two lines. Use “Join with the previous one” on the next line to fix it.</p>
+</section>
+
+<section id="h-text"><h1>Chapter text</h1>
+<p>The chapter title is at the top, the text is below it. You can edit right away, changes are remembered automatically.</p>
+<h2>Formatting</h2>
+<p>Select some words and click “B” or “I”. “Subheading” turns a paragraph into a subheading inside the chapter, a second click turns it back.</p>
+<h2>Pasting</h2>
+<p>When you paste into a chapter, italic and bold are kept, outside fonts and colors are removed. If the text has several chapters, the program offers to split it.</p>
+<h2>Right mouse button</h2>
+<p>The menu has footnotes, cut and paste, bold and italic, subheadings and new chapters. If nothing is selected, it selects the word you clicked.</p>
+<h2>Poems, quotes, tables and pictures</h2>
+<p>They are shown in the text on a grey background and saved unchanged, but you cannot edit them yet. Right-click such a block to delete it.</p>
+</section>
+
+<section id="h-notes"><h1>Footnotes</h1>
+<h2>Adding one</h2>
+<p>Select a word or phrase, right-click it and choose “Add a footnote”. You can also use the “Footnote” button at the top or <kbd>Ctrl+Alt+F</kbd>. A box appears at the bottom, type the footnote text there.</p>
+<h2>Numbers</h2>
+<p>Numbering runs through the whole book and the program does it for you. If you add a footnote between the third and the fourth, or move chapters, the other numbers shift.</p>
+<h2>Finding your way</h2>
+<ul>
+<li>The bottom area shows only the footnotes of the open chapter. It is hidden when there are none.</li>
+<li>Click a number in the text to go to its footnote, click a number at the bottom to see its place in the text.</li>
+<li>Drag the bar above the bottom area to change its height.</li>
+</ul>
+<h2>Deleting one</h2>
+<p>Click the cross to the right of the footnote, or right-click its number in the text.</p>
+</section>
+
+<section id="h-split"><h1>Pasting and splitting into chapters</h1>
+<h2>Pasting a whole book</h2>
+<p>Copy the whole text from Word, a PDF or a browser, click “Paste book” and paste it into the window. Hyphenation, page numbers and extra spaces are removed. Italics and Word footnotes are lost this way, so it is better to open docx and rtf documents with “Open”.</p>
+<h2>Opening a document</h2>
+<p>The program opens docx and rtf, also straight from a zip archive. The document itself does not change. Save old doc files as docx in Word first.</p>
+<h2>The window with ticks</h2>
+<ul>
+<li>On the left are lines that look like headings, on the right is the tree you will get.</li>
+<li>Untick a line if it is not a heading. It does not disappear, it stays as ordinary text.</li>
+<li>“Preview the book” shows the result before the chapters are created.</li>
+<li>“Add to the end” keeps the existing chapters, “Replace chapters” puts the new ones in their place.</li>
+<li>Drag the edges and corners to resize the window, double-click its title to enlarge it.</li>
+</ul>
+<h2>What is filled in for you</h2>
+<p>The title, author, year, description and cover are taken from docx and rtf when the document has them. Check them on the “Book” tab: typos in the document come along too.</p>
+</section>
+
+<section id="h-view"><h1>Preview</h1>
+<p>“Preview” or <kbd>Ctrl+P</kbd> shows the whole book: cover, description, chapters, pictures and footnotes. This is exactly what will be written to the file. Your reading app will use its own fonts and margins.</p>
+<ul>
+<li>The contents are on the left, click a line to go to that chapter.</li>
+<li>Click a footnote number to see its text.</li>
+<li>“A−” and “A+” change the text size.</li>
+<li>“Edit” next to a chapter closes the preview and opens that chapter in the editor. The next preview opens at the same place.</li>
+</ul>
+</section>
+
+<section id="h-save"><h1>Saving and checking</h1>
+<h2>Saving</h2>
+<p>Click “Save” or press <kbd>Ctrl+S</kbd>. The first time, the program checks the book and asks where to put it. The arrow next to the button has “Save as…” and “Check the book”.</p>
+<h2>The check</h2>
+<p>The program looks for empty chapters, footnotes without text, a repeated cover, a missing title or author, and markup errors. “Fix” takes you to the right place or fixes the problem at once. You can save even if problems remain.</p>
+<h2>If you opened someone else’s book</h2>
+<p>The first time you save over the old file, a copy of it ending in <code>.bak</code> is kept next to it. A book from a zip archive is saved as a separate fb2 file, the archive does not change.</p>
+<h2>Encoding</h2>
+<p>Books are always saved in UTF-8. Old books in windows-1251 open as usual and are converted when you save them.</p>
+<h2>Draft</h2>
+<p>Changes go into a draft automatically. If you close the program, the book opens next time where you left off. The fb2 file itself changes only when you click “Save”.</p>
+<h2>Closing without saving</h2>
+<p>Click “Close” or press <kbd>Ctrl+W</kbd>, then “Don’t save”. The file on disk stays as it was, your changes and the draft are discarded.</p>
+</section>
+
+<section id="h-keys"><h1>Keys</h1>
+<table>
+<tr><td><kbd>F1</kbd><td>Help for the place you are in
+<tr><td><kbd>Ctrl+N</kbd><td>New book
+<tr><td><kbd>Ctrl+O</kbd><td>Open
+<tr><td><kbd>Ctrl+W</kbd><td>Close the book
+<tr><td><kbd>Ctrl+S</kbd><td>Save
+<tr><td><kbd>Ctrl+Shift+S</kbd><td>Save as
+<tr><td><kbd>Ctrl+P</kbd><td>Preview
+<tr><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Y</kbd><td>Undo, redo
+<tr><td><kbd>Ctrl+B</kbd>, <kbd>Ctrl+I</kbd><td>Bold, italic
+<tr><td><kbd>Ctrl+Alt+F</kbd><td>Footnote for the selection
+</table>
+<h2>In the chapter tree</h2>
+<table>
+<tr><td><kbd>↑</kbd>, <kbd>↓</kbd><td>Go to the next line up or down
+<tr><td><kbd>Enter</kbd><td>Open the chapter
+<tr><td><kbd>Alt+↑</kbd>, <kbd>Alt+↓</kbd><td>Move the chapter
+<tr><td><kbd>Alt+→</kbd>, <kbd>Alt+←</kbd><td>Move into the previous one, move one level up
+<tr><td><kbd>Delete</kbd><td>Delete the chapter
+</table>
+</section>
+
+<section id="h-trouble"><h1>If something is wrong</h1>
+<h2>A chapter is empty and its text is in the next one</h2>
+<p>The heading was written on several lines. Right-click the next chapter and choose “Join with the previous one”.</p>
+<h2>The program missed a chapter</h2>
+<p>Select its heading in the text and drag it to the tree.</p>
+<h2>The cover appears twice</h2>
+<p>Open “Check the book” (the arrow next to “Save”) and click “Fix” on the line about the cover.</p>
+<h2>Paragraphs are broken after a PDF</h2>
+<p>A PDF has only lines, not paragraphs, so the program has to guess. To remove an extra break, press <kbd>Backspace</kbd> at the start of the paragraph.</p>
+<h2>You did something by mistake</h2>
+<p><kbd>Ctrl+Z</kbd> undoes actions one by one, including deleted chapters and footnotes. Once the book is closed, nothing can be undone.</p>
+<h2>The book is not saved</h2>
+<p>The file may be open in another program or the folder may be protected. Close your reading app, or choose “Save as…” and another folder.</p>
+</section>
+
+<section id="h-about"><h1>About</h1>
+<p><b data-app></b>, version <span data-ver></span>.</p>
+<p>A simple editor for creating and editing fb2 books. No installation needed. The program works without the internet and never sends your books anywhere. Only “Search the web” opens your browser with the author and title.</p>
+<h2>Who made it</h2>
+<p>Idea, testing and all decisions: Andrei. The code was written in Rust together with Claude, an assistant from Anthropic.</p>
+<h2>License</h2>
+<p>The program is free under the MIT license: you may use, change and share it as long as the author’s name is kept. There is no warranty.</p>
+<h2>What is inside</h2>
+<ul>
+<li>The window is built with Tauri and the WebView2 component. Windows 11 already has it, on Windows 10 you may need to install it.</li>
+<li>Opens fb2, docx and rtf, also inside zip archives. Saves fb2 in UTF-8.</li>
+<li>The draft is kept in <code>%APPDATA%\ru.fb2lite.editor</code>.</li>
+</ul>
+</section>
+</main>
+<script src="help.js"></script>
+</body>
+</html>

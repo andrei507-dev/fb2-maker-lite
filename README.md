@@ -13,6 +13,7 @@
 - **Сноски** по правой кнопке мыши, со сквозной нумерацией, которая считается сама.
 - **Открывает fb2, docx и rtf**, в том числе из архива zip. Автор, год, описание и обложка из документа заполняются сами.
 - **Перетаскивание из текста налево:** заголовок становится главой, картинка обложкой, строка заполняет поле.
+- **Два языка:** русский и английский, переключаются внизу справа.
 - **Просмотр** готовой книги, проверка перед сохранением, черновик и отмена действий.
 
 Подробная справка встроена в программу: кнопка «Справка» или F1.
@@ -32,7 +33,7 @@
 
 - Стихи, эпиграфы, цитаты, таблицы и картинки в тексте сохраняются без изменений, но править их нельзя.
 - Файлы epub, txt и pdf не открываются, текст из них можно вставить через буфер обмена.
-- Версии для Mac и Linux нет, интерфейс только на русском.
+- Версии для Mac и Linux нет.
 
 ## Что где лежит
 
@@ -60,7 +61,8 @@ cargo build --release -p fb2-maker
 
 ## Как устроено
 
-- Текст справки лежит в `ui/help.html`. Какой раздел открыть, решает `TOPICS` в `ui/app.js`, окно создаёт `app/src/help.rs`.
+- Русская надпись в коде служит ключом, переводы лежат в `ui/en.js`. Сообщения из Rust переводит `R` в `ui/app.js`.
+- Текст справки лежит в `ui/help.html` и `ui/help_en.html`. Какой раздел открыть, решает `TOPICS` в `ui/app.js`, окно создаёт `app/src/help.rs`.
 - Сноски хранятся с постоянными id. Номер вычисляется по месту в тексте, в файл он пишется при сохранении.
 - Стихи, эпиграфы, таблицы, цитаты и картинки из чужих книг показываются, но пока не правятся и сохраняются без изменений.
 - В описании книги меняются только те поля, которые правили. Переводчик, издательство и история остаются.
@@ -84,6 +86,6 @@ cargo build --release -p fb2-maker
 
 ## English summary
 
-FB2 Maker Lite is a small Windows editor for creating and editing fb2 e-books. Paste a whole book and it cleans the text, finds the chapters and builds a chapter tree you can rearrange by dragging. Footnotes are added with a right click and numbered automatically. It opens fb2, docx and rtf files (also inside zip) and fills in the author, year, description and cover when the document has them. There is a full preview, a check before saving and built-in help. Files are always saved in UTF-8. The interface is in Russian.
+FB2 Maker Lite is a small Windows editor for creating and editing fb2 e-books. Paste a whole book and it cleans the text, finds the chapters and builds a chapter tree you can rearrange by dragging. Footnotes are added with a right click and numbered automatically. It opens fb2, docx and rtf files (also inside zip) and fills in the author, year, description and cover when the document has them. There is a full preview, a check before saving and built-in help. Files are always saved in UTF-8. The interface and the help are available in English and Russian, switch the language at the bottom right.
 
 Download the zip from [Releases](../../releases), unpack and run, no installation needed. The app is not code-signed, so Windows may show a SmartScreen warning on first start. To build it yourself: install [Rust](https://rustup.rs) and Visual Studio Build Tools, then run `cargo build --release -p fb2-maker`. License: [MIT](LICENSE).

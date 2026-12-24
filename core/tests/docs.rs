@@ -122,7 +122,7 @@ fn double_headings() {
     assert_eq!(rows(h(1, "Aa") + &h(1, "Bb") + &h(1, "Cc") + &p("x") + &h(1, "Dd") + &p("y")), ["Aa", "Bb", "Cc", "Dd"]);
     // Строки вплотную, а вокруг пусто: это один заголовок. Звёздочки в стиле заголовка главой не становятся.
     let three = p("z") + &p("") + &h(1, "Part 4") + &h(1, "How it ended") + &h(1, "Eight stages") + &p("") + &p("x") + &p("") + &h(1, "* * *") + &p("") + &p("y");
-    assert_eq!(rows(three), ["Начало", "Part 4. How it ended. Eight stages"]);
+    assert_eq!(rows(three), ["Beginning", "Part 4. How it ended. Eight stages"]);
 }
 
 #[test]

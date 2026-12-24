@@ -1,4 +1,4 @@
-//! Справка: отдельное окно, которое можно держать открытым рядом с программой. Текст лежит в ui/help.html.
+//! Справка: отдельное окно, которое можно держать открытым рядом с программой. Текст лежит в ui/help.html и ui/help_en.html, разделы в них одни и те же.
 
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -12,8 +12,8 @@ pub fn open_help(app: AppHandle, topic: String) -> Result<(), String> {
     }
     let name = crate::name(&app);
     let info = serde_json::json!({ "topic": topic, "name": name, "version": app.package_info().version.to_string() });
-    WebviewWindowBuilder::new(&app, "help", WebviewUrl::App("help.html".into()))
-        .title(format!("Справка – {name}"))
+    WebviewWindowBuilder::new(&app, "help", WebviewUrl::App(crate::t("help.html", "help_en.html").into()))
+        .title(format!("{} – {name}", crate::t("Справка", "Help")))
         .initialization_script(format!("window.HELP = {info}"))
         .inner_size(960.0, 700.0)
         .min_inner_size(560.0, 400.0)
@@ -41,5 +41,33 @@ mod tests {
         for id in ids {
             assert!(html.contains(&format!("<section id=\"h-{id}\">")), "нет раздела {id}");
         }
+    }
+
+    #[test]
+    fn english_is_complete() {
+        let (ru, en) = (include_str!("../../ui/help.html"), include_str!("../../ui/help_en.html"));
+        let tags = |s: &str| {
+            let mut v = vec![];
+            for l in s.lines() {
+                for t in ["<section id=\"", "<h2>", "<li>", "<tr>"] {
+                    if let Some(i) = l.find(t) {
+                        v.push(if t.ends_with('"') { l[i..].split('"').nth(1).unwrap().to_string() } else { t.to_string() });
+                    }
+                }
+            }
+            v
+        };
+        assert_eq!(tags(ru), tags(en));
+        assert!(!en.chars().any(|c| ('А'..='я').contains(&c)));
+        // У каждой надписи из app.js есть перевод.
+        let (js, dict) = (include_str!("../../ui/app.js"), include_str!("../../ui/en.js"));
+        let mut n = 0;
+        for mark in ["L('", "F('"] {
+            for s in js.split(mark).skip(1).filter_map(|s| s.split('\'').next()).filter(|s| s.chars().any(|c| ('А'..='я').contains(&c))) {
+                assert!(dict.contains(&format!("'{s}': '")), "нет перевода: {s}");
+                n += 1;
+            }
+        }
+        assert!(n > 150);
     }
 }

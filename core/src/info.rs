@@ -160,7 +160,7 @@ pub fn patch(desc: &mut Elem, new: &Info, cover: &str) {
             insert(ti, ORDER, e);
         }
         if authors.is_empty() {
-            insert(ti, ORDER, Elem::new("author").kid(Elem::with_text("nickname", "Неизвестный автор")));
+            insert(ti, ORDER, Elem::new("author").kid(Elem::with_text("nickname", if crate::russian_lang(&new.lang) { "Неизвестный автор" } else { "Unknown author" })));
         }
     }
 }

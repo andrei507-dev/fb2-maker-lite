@@ -275,7 +275,7 @@ pub fn fb2(d: &Doc, program: &str) -> String {
         b.set("name", "notes");
         b.kids.extend(d.x.notes_head.iter().filter_map(|h| one(h)).map(Node::El));
         if d.x.notes_at.is_empty() {
-            b = b.kid(Elem::new("title").kid(Elem::with_text("p", "Примечания")));
+            b = b.kid(Elem::new("title").kid(Elem::with_text("p", if crate::russian_lang(&d.book.lang) { "Примечания" } else { "Notes" })));
         }
         for k in &order {
             b.kids.push(Node::Text("\n".into()));

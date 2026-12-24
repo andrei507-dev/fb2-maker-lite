@@ -343,6 +343,7 @@ pub fn open(bytes: &[u8], on: &HashMap<usize, bool>, full: bool, program: &str) 
             h.blocks.iter().for_each(|b| skip[*b] = true);
         }
     }
+    let ru = crate::russian(text.iter().map(String::as_str));
     for (i, b) in s.blocks.iter().enumerate() {
         if let Some(n) = starts.get(&i) {
             let ps = heads[*n].blocks.iter().map(|j| s.blocks[*j].e.clone()).collect();
@@ -364,7 +365,7 @@ pub fn open(bytes: &[u8], on: &HashMap<usize, bool>, full: bool, program: &str) 
             e.name = "subtitle".into();
         }
         if secs.is_empty() {
-            let t = "Начало".to_string();
+            let t = if ru { "Начало" } else { "Beginning" }.to_string();
             secs.push(Sec { level: 1, ps: vec![Elem::with_text("p", &t)], title: t, body: vec![] });
         }
         secs.last_mut().unwrap().body.push(e);
@@ -403,11 +404,11 @@ pub fn open(bytes: &[u8], on: &HashMap<usize, bool>, full: bool, program: &str) 
     let tables = s.blocks.iter().filter(|b| b.e.name == "table").count();
     let (notes, images) = (s.notes.len(), s.imgs.len() - cover.is_some() as usize);
     let has_cover = cover.is_some();
-    let book = if full { Some(book(s, body, cover, about, program)?) } else { None };
+    let book = if full { Some(book(s, body, cover, about, program, ru)?) } else { None };
     Ok(Preview { cands, rows, notes, images, cover: has_cover, ann, tables, book })
 }
 
-fn book(s: Source, body: Elem, cover: Option<String>, about: crate::about::About, program: &str) -> Result<Opened, String> {
+fn book(s: Source, body: Elem, cover: Option<String>, about: crate::about::About, program: &str, ru: bool) -> Result<Opened, String> {
     let mut ti = Elem::new("title-info").kid(Elem::with_text("genre", "prose_contemporary"));
     ti.kids.extend(about.authors.into_iter().map(Node::El));
     ti = ti.kid(Elem::with_text("book-title", s.title.trim()));
@@ -422,10 +423,10 @@ fn book(s: Source, body: Elem, cover: Option<String>, about: crate::about::About
     if let Some(c) = cover {
         ti = ti.kid(Elem::new("coverpage").kid(Elem::new("image").attr("l:href", &format!("#{c}"))));
     }
-    ti = ti.kid(Elem::with_text("lang", "ru"));
+    ti = ti.kid(Elem::with_text("lang", if ru { "ru" } else { "en" }));
     let mut root = Elem::new("FictionBook").kid(Elem::new("description").kid(ti)).kid(body);
     if !s.notes.is_empty() {
-        let mut n = Elem::new("body").attr("name", "notes").kid(Elem::new("title").kid(Elem::with_text("p", "Примечания")));
+        let mut n = Elem::new("body").attr("name", "notes").kid(Elem::new("title").kid(Elem::with_text("p", if ru { "Примечания" } else { "Notes" })));
         for (id, ps) in s.notes {
             let mut x = Elem::new("section").attr("id", &id);
             x.kids = ps.into_iter().filter(|p| !p.kids.is_empty()).map(Node::El).collect();

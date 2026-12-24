@@ -3,7 +3,7 @@
 {
   const box = document.getElementById('page'), list = document.getElementById('topics');
   const { topic, name, version } = window.HELP || {};
-  document.title = 'Справка' + (name ? ' – ' + name : '');
+  if (name) document.title += ' – ' + name;
   document.querySelector('[data-app]').textContent = name;
   document.querySelector('[data-ver]').textContent = version;
   const parts = [...box.children], tabs = parts.map(s => {

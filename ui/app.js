@@ -6,7 +6,21 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const escA = s => esc(s).replace(/"/g, '&quot;');
 const ic = n => `<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-${n}"/></svg>`;
 const uid = p => p + Math.random().toString(36).slice(2, 9);
-const plural = (n, a, b, c) => n + ' ' + (n % 10 == 1 && n % 100 != 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 11 || n % 100 > 14) ? b : c);
+/* Язык. Русская надпись служит ключом, английские лежат в en.js. */
+const speak = navigator.languages || [navigator.language], older = 'viewSize' in localStorage;
+// Кто пользовался программой до появления английского, остаётся на русском.
+let LANG = localStorage.lang || (older || speak.some(l => /^(ru|uk|be|kk)/i.test(l)) ? 'ru' : 'en');
+const L = s => LANG === 'en' ? EN[s] ?? s : s;
+const F = (s, ...a) => L(s).replace(/\{(\d)\}/g, (_, n) => a[n]);
+/** Сообщение из Rust: там текст всегда русский. */
+const R = s => {
+  s = String(s);
+  if (LANG !== 'en') return s;
+  if (EN[s]) return EN[s];
+  for (const [re, to] of EN_MSG) if (re.test(s)) return s.replace(re, to);
+  return s;
+};
+const plural = (n, a, b, c) => LANG === 'en' ? n + ' ' + L(a).split('|')[n === 1 ? 0 : 1] : n + ' ' + (n % 10 == 1 && n % 100 != 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 11 || n % 100 > 14) ? b : c);
 const copy = v => Array.isArray(v) ? v.map(copy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, w]) => [k, copy(w)])) : v;
 const same = (a, b) => {
   if (a === b) return true;
@@ -23,7 +37,7 @@ let hist = [], hi = 0, rev = 0, saved = 0, timer = 0, nums = {};
 /* ---------- история и черновик ---------- */
 const dirty = () => !!timer || hist[hi]?.r !== saved;
 let draftT = 0, chain = Promise.resolve();
-const queue = f => chain = chain.then(f).catch(e => { $('saved').textContent = 'Черновик не сохраняется: ' + e });
+const queue = f => chain = chain.then(f).catch(e => { $('saved').textContent = L('Черновик не сохраняется: ') + R(e) });
 const saveBase = () => queue(() => inv('save_draft', { part: 'base', data: JSON.stringify({ X, imgs, B }) }));
 function writeDraft() {
   clearTimeout(draftT); draftT = 0;
@@ -32,9 +46,9 @@ function writeDraft() {
 }
 function store() { status(); if (!draftT) draftT = setTimeout(writeDraft, 1200) }
 function status() {
-  $('saved').textContent = !dirty() ? (B.path ? 'Файл сохранён' : '') : B.path ? 'Есть изменения, не записанные в файл. Черновик хранится' : 'Книга ещё не сохранена в файл. Черновик хранится';
-  $('where').textContent = B.path || 'Новая книга';
-  const t = (dirty() ? '• ' : '') + (S.book.title || 'Новая книга') + ' – ' + APP;
+  $('saved').textContent = !dirty() ? (B.path ? L('Файл сохранён') : '') : B.path ? L('Есть изменения, не записанные в файл. Черновик хранится') : L('Книга ещё не сохранена в файл. Черновик хранится');
+  $('where').textContent = B.path || L('Новая книга');
+  const t = (dirty() ? '• ' : '') + (S.book.title || L('Новая книга')) + ' – ' + APP;
   if (document.title !== t) { document.title = t; window.__TAURI__.window.getCurrentWindow().setTitle(t).catch(() => {}) }
 }
 function snap() {
@@ -93,13 +107,13 @@ function count() {
 function label(c) {
   const n = noteIds(c).length;
   if (c.kids.length) return S.shut[c.id] ? plural(c.kids.length, 'глава', 'главы', 'глав') : '';
-  return !c.html ? 'пусто' : n ? plural(n, 'сноска', 'сноски', 'сносок') : '';
+  return !c.html ? L('пусто') : n ? plural(n, 'сноска', 'сноски', 'сносок') : '';
 }
 function tree() {
   let h = '';
   const row = (l, d) => l.forEach(c => {
     const k = c.kids.length, s = S.shut[c.id], on = c.id === S.cur;
-    h += `<li data-id="${c.id}" style="--d:${d}" class="${on ? 'on ' : ''}${k ? 'part' : ''}" tabindex="0" ${on ? 'aria-current="true"' : ''}><span class="grip">${ic('grip')}</span>${k ? `<button class="fold${s ? ' shut' : ''}" aria-label="${s ? 'Развернуть' : 'Свернуть'}" aria-expanded="${!s}">${ic('down')}</button>` : ''}<span class="t">${esc(c.title) || 'Без названия'}</span><span class="c">${label(c)}</span><button class="dots" aria-label="Действия с главой">${ic('more')}</button></li>`;
+    h += `<li data-id="${c.id}" style="--d:${d}" class="${on ? 'on ' : ''}${k ? 'part' : ''}" tabindex="0" ${on ? 'aria-current="true"' : ''}><span class="grip">${ic('grip')}</span>${k ? `<button class="fold${s ? ' shut' : ''}" aria-label="${s ? L('Развернуть') : L('Свернуть')}" aria-expanded="${!s}">${ic('down')}</button>` : ''}<span class="t">${esc(c.title) || L('Без названия')}</span><span class="c">${label(c)}</span><button class="dots" aria-label="${L('Действия с главой')}">${ic('more')}</button></li>`;
     if (!s) row(c.kids, d + 1);
   });
   row(S.ch, 0);
@@ -109,7 +123,7 @@ function tree() {
 function rowNow() {
   const c = find(S.cur)?.c, li = c && $('tree').querySelector(`[data-id="${c.id}"]`);
   if (!li) return;
-  li.querySelector('.t').textContent = c.title || 'Без названия';
+  li.querySelector('.t').textContent = c.title || L('Без названия');
   li.querySelector('.c').textContent = label(c);
 }
 function move(id, to, pos) {
@@ -117,7 +131,7 @@ function move(id, to, pos) {
   if (!a || !t || id === to) return;
   let inside = false;
   walk(c => { if (c.id === to) inside = true }, [a.c]);
-  if (inside) return toast('Главу нельзя вложить в саму себя');
+  if (inside) return toast(L('Главу нельзя вложить в саму себя'));
   a.l.splice(a.i, 1);
   const b = find(to);
   if (pos === 'inside') { b.c.kids.push(a.c); delete S.shut[to] } else b.l.splice(b.i + (pos === 'after'), 0, a.c);
@@ -126,7 +140,7 @@ function move(id, to, pos) {
 const chap = (title, html = '', kids = []) => ({ id: uid('c'), title, html, kids, src: null });
 function add(sub) {
   if (timer) snap();
-  const f = find(S.cur), c = chap('Новая глава');
+  const f = find(S.cur), c = chap(L('Новая глава'));
   if (!f) S.ch.push(c);
   else if (sub) { f.c.kids.push(c); delete S.shut[f.c.id] } else f.l.splice(f.i + 1, 0, c);
   S.cur = c.id;
@@ -137,7 +151,7 @@ function del(id) {
   const f = find(id);
   f.l.splice(f.i, 1);
   if (!find(S.cur)) S.cur = (f.l[f.i] || f.l[f.i - 1] || f.par || S.ch[0] || {}).id || '';
-  snap(); all(); toast('Глава удалена', 'Вернуть', () => go(-1));
+  snap(); all(); toast(L('Глава удалена'), L('Вернуть'), () => go(-1));
 }
 const glue = (a, b) => a && b ? a + (/[.!?…:]$/.test(a) ? ' ' : '. ') + b : a || b;
 /** Лишний заголовок после разбивки: глава вливается в предыдущую, заголовок становится подзаголовком. */
@@ -150,7 +164,7 @@ function join(id) {
   p.kids.push(...f.c.kids);
   f.l.splice(f.i, 1);
   S.cur = p.id;
-  snap(); all(); toast('Главы объединены', 'Вернуть', () => go(-1));
+  snap(); all(); toast(L('Главы объединены'), L('Вернуть'), () => go(-1));
 }
 function openC(id) { if (timer) snap(); S.cur = id; keep(); tree(); chapter() }
 
@@ -213,15 +227,15 @@ function paint() {
     if (e.dataset.done) return;
     const r = X.raws[e.dataset.raw];
     e.dataset.done = 1; e.contentEditable = 'false';
-    e.dataset.label = (LABEL[r?.kind] || 'Особый блок') + '. Сохранится без изменений';
+    e.dataset.label = L(LABEL[r?.kind] || 'Особый блок') + L('. Сохранится без изменений');
     e.innerHTML = r?.html || '';
-    e.querySelectorAll('img[data-bin]').forEach(m => { const u = src(m.dataset.bin); if (u) m.src = u; else m.replaceWith('[картинки нет в файле]') });
+    e.querySelectorAll('img[data-bin]').forEach(m => { const u = src(m.dataset.bin); if (u) m.src = u; else m.replaceWith(L('[картинки нет в файле]')) });
   });
   ed.querySelectorAll('sup[data-id]').forEach(s => {
     const n = String(nums[s.dataset.id] ?? '?');
     s.contentEditable = 'false';
     if (s.textContent !== n) s.textContent = n;
-    s.title = S.notes[s.dataset.id] || 'Текст сноски пока пустой';
+    s.title = S.notes[s.dataset.id] || L('Текст сноски пока пустой');
   });
 }
 function chapter(stay) {
@@ -254,7 +268,7 @@ function notes(force) {
   $('notes').hidden = $('split').hidden = !l.length;
   if (force || k !== shown) {
     shown = k;
-    $('nl').innerHTML = l.map(i => `<div class="note" data-id="${i}"><button class="num" title="Показать в тексте"></button><textarea rows="1" id="t-${i}" placeholder="Текст сноски" aria-label="Текст сноски">${esc(S.notes[i] || '')}</textarea><button class="rm" aria-label="Удалить сноску" title="Удалить сноску">${ic('x')}</button>${rich(i) ? '<small>В этой сноске есть оформление. Если изменить текст, оно пропадёт</small>' : ''}</div>`).join('');
+    $('nl').innerHTML = l.map(i => `<div class="note" data-id="${i}"><button class="num" title="${L('Показать в тексте')}"></button><textarea rows="1" id="t-${i}" placeholder="${L('Текст сноски')}" aria-label="${L('Текст сноски')}">${esc(S.notes[i] || '')}</textarea><button class="rm" aria-label="${L('Удалить сноску')}" title="${L('Удалить сноску')}">${ic('x')}</button>${rich(i) ? L('<small>В этой сноске есть оформление. Если изменить текст, оно пропадёт</small>') : ''}</div>`).join('');
   }
   document.querySelectorAll('.note').forEach(n => n.querySelector('.num').textContent = nums[n.dataset.id]);
 }
@@ -264,7 +278,7 @@ const topOf = n => { while (n && n.parentNode !== ed) n = n.parentNode; return n
 const inRaw = n => (n?.nodeType === 1 ? n : n?.parentElement)?.closest('[data-raw]');
 function addNote(r) {
   r ??= inEd();
-  if (!r) return toast('Сначала выделите слово или фразу в тексте');
+  if (!r) return toast(L('Сначала выделите слово или фразу в тексте'));
   r = r.cloneRange();
   const a = topOf(r.startContainer);
   // Тройной щелчок захватывает начало следующего абзаца: сноска нужна в выделенном.
@@ -277,8 +291,8 @@ function addNote(r) {
   }
   r.collapse(false);
   while (r.endContainer.nodeType === 3 && r.endOffset > 0 && /\s/.test(r.endContainer.data[r.endOffset - 1])) { r.setStart(r.endContainer, r.endOffset - 1); r.collapse(true) }
-  if (!topOf(r.endContainer)) return toast('Поставьте курсор на слово в тексте');
-  if (inRaw(r.endContainer)) return toast('В этот блок сноску пока не вставить');
+  if (!topOf(r.endContainer)) return toast(L('Поставьте курсор на слово в тексте'));
+  if (inRaw(r.endContainer)) return toast(L('В этот блок сноску пока не вставить'));
   if (timer) snap();
   const i = uid('n'), s = document.createElement('sup');
   s.dataset.id = i; S.notes[i] = '';
@@ -292,9 +306,9 @@ function rmNote(i) {
   const tag = `<sup data-id="${i}"></sup>`;
   let hit = false;
   walk(c => { if (c.html.includes(tag)) { hit = true; c.html = c.html.replaceAll(tag, '') } });
-  if (!hit) return toast('Эта сноска стоит в заголовке или внутри готового блока, отдельно её не убрать');
+  if (!hit) return toast(L('Эта сноска стоит в заголовке или внутри готового блока, отдельно её не убрать'));
   snap(); tree(); chapter(true);
-  toast('Сноска удалена, номера пересчитаны', 'Вернуть', () => go(-1));
+  toast(L('Сноска удалена, номера пересчитаны'), L('Вернуть'), () => go(-1));
 }
 $('nl').addEventListener('input', e => { const n = e.target.closest('.note'); S.notes[n.dataset.id] = e.target.value; n.querySelector('small')?.remove(); later() });
 $('nl').addEventListener('focusin', e => e.target.tagName === 'TEXTAREA' && lit(e.target.closest('.note').dataset.id));
@@ -314,7 +328,7 @@ async function pasteMenu() {
     const T = await get('text/plain'), H = await get('text/html');
     ed.focus();
     await paste(T, H);
-  } catch { toast('Не получилось вставить из меню. Нажмите Ctrl+V') }
+  } catch { toast(L('Не получилось вставить из меню. Нажмите Ctrl+V')) }
 }
 async function paste(T, H) {
   let r = await inv('split_text', { text: T, on: {} }), b;
@@ -331,14 +345,14 @@ async function paste(T, H) {
   if (!b.length) return;
   document.execCommand('insertHTML', false, b.length === 1 && !b[0].startsWith('<div') ? b[0].replace(/^<\w+>|<\/\w+>$/g, '') : b.join(''));
   sync();
-  if (b.length > 1) toast(`Вставлено: ${plural(b.length, 'абзац', 'абзаца', 'абзацев')}. Чужие стили убраны`);
+  if (b.length > 1) toast(F('Вставлено: {0}. Чужие стили убраны', plural(b.length, 'абзац', 'абзаца', 'абзацев')));
 }
 let Q, on = {}, docPath = '';
 function step(n) {
   $('s1').hidden = n !== 1; $('s2').hidden = n !== 2; $('next').hidden = n !== 1;
   for (const i of ['back', 'look', 'append', 'replace']) $(i).hidden = n !== 2 || !!docPath && i === 'back';
-  $('dIT').textContent = docPath ? 'Главы из документа' : 'Вставить книгу целиком';
-  if (n === 2) { const bare = docPath || S.ch.every(c => !c.html && !c.kids.length); $('append').hidden = bare; $('replace').textContent = bare ? 'Создать главы' : 'Заменить главы' }
+  $('dIT').textContent = docPath ? L('Главы из документа') : L('Вставить книгу целиком');
+  if (n === 2) { const bare = docPath || S.ch.every(c => !c.html && !c.kids.length); $('append').hidden = bare; $('replace').textContent = bare ? L('Создать главы') : L('Заменить главы') }
 }
 async function step2() {
   if (!$('raw').value.trim()) return $('raw').focus();
@@ -353,19 +367,19 @@ async function preview() {
   if (my !== turn) return;
   Q = r;
   const s = r.stats || {}, a = [];
-  if (s.hyph) a.push('склеено переносов: ' + s.hyph);
-  if (s.page) a.push('убрано номеров страниц: ' + s.page);
-  if (s.sp) a.push('лишних пробелов: ' + s.sp);
+  if (s.hyph) a.push(L('склеено переносов: ') + s.hyph);
+  if (s.page) a.push(L('убрано номеров страниц: ') + s.page);
+  if (s.sp) a.push(L('лишних пробелов: ') + s.sp);
   if (docPath) {
-    if (r.cover) a.push('обложка');
-    if (r.ann) a.push('описание');
+    if (r.cover) a.push(L('обложка'));
+    if (r.ann) a.push(L('описание'));
     if (r.notes) a.push(plural(r.notes, 'сноска', 'сноски', 'сносок'));
     if (r.images) a.push(plural(r.images, 'картинка', 'картинки', 'картинок'));
     if (r.tables) a.push(plural(r.tables, 'таблица', 'таблицы', 'таблиц'));
   }
-  $('stats').textContent = (docPath ? (a.length ? 'Вместе с текстом перенесутся: ' + a.join(', ') + '. ' : '') : a.length ? 'Текст почищен, ' + a.join(', ') + '. ' : 'Чистить ничего не пришлось. ') + (r.cands.length ? 'Снимите галочку, если строка не заголовок.' : '');
+  $('stats').textContent = (docPath ? (a.length ? L('Вместе с текстом перенесутся: ') + a.join(', ') + '. ' : '') : a.length ? L('Текст почищен, ') + a.join(', ') + '. ' : L('Чистить ничего не пришлось. ')) + (r.cands.length ? L('Снимите галочку, если строка не заголовок.') : '');
   const y = [$('cands').scrollTop, $('res').scrollTop];
-  $('cands').innerHTML = r.cands.map((c, n) => `<label class="cand"><input type="checkbox" id="k${n}" data-n="${n}" ${on[n] ?? c.sure ? 'checked' : ''}><span>${esc(c.title)}${c.sure ? '' : '<small>Скорее всего, обычный текст</small>'}</span></label>`).join('') || '<p>Заголовков не нашлось. Весь текст станет одной главой, её можно разделить позже правым кликом.</p>';
+  $('cands').innerHTML = r.cands.map((c, n) => `<label class="cand"><input type="checkbox" id="k${n}" data-n="${n}" ${on[n] ?? c.sure ? 'checked' : ''}><span>${esc(c.title)}${c.sure ? '' : L('<small>Скорее всего, обычный текст</small>')}</span></label>`).join('') || L('<p>Заголовков не нашлось. Весь текст станет одной главой, её можно разделить позже правым кликом.</p>');
   let inP = 0;
   const rows = r.rows || r.chunks.map(c => { const d = c.part ? 0 : inP; if (c.part) inP = 1; return { title: c.title, d, w: wordsIn(c.ps.join(' ')) } });
   $('res').innerHTML = rows.map(({ title, d, w }, n) => { const b = rows[n + 1]?.d > d; return `<div class="res" style="padding-left:${d * 20}px"><span>${b ? '<b>' + esc(title) + '</b>' : esc(title)}</span><span>${w ? plural(w, 'слово', 'слова', 'слов') : ''}</span></div>` }).join('');
@@ -413,7 +427,7 @@ function apply(rep) {
   snap(); $('dImp').close(); $('raw').value = ''; setTab('C'); all();
   let n = 0;
   walk(() => n++, out);
-  toast(`Готово: ${plural(n, 'раздел', 'раздела', 'разделов')} в дереве`, 'Отменить', () => go(-1));
+  toast(F('Готово: {0} в дереве', plural(n, 'раздел', 'раздела', 'разделов')), L('Отменить'), () => go(-1));
 }
 $('cands').onchange = async e => { on[e.target.dataset.n] = e.target.checked; const f = e.target.id; await preview(); $(f)?.focus() };
 $('imp').onclick = () => { docPath = ''; step(1); $('dImp').showModal(); $('raw').focus() };
@@ -423,7 +437,9 @@ $('append').onclick = () => apply(false);
 $('replace').onclick = () => docPath ? applyDoc() : apply(true);
 
 /* ---------- данные о книге ---------- */
-$('f-genre').innerHTML = Object.entries(GENRES).map(([g, l]) => `<optgroup label="${g}">${Object.entries(l).map(([k, v]) => `<option value="${k}">${v}`).join('')}</optgroup>`).join('');
+const genres = () => {
+  $('f-genre').innerHTML = Object.entries(GENRES).map(([g, l]) => `<optgroup label="${escA(L(g))}">${Object.entries(l).map(([k, v]) => `<option value="${k}">${esc(L(v))}`).join('')}</optgroup>`).join('');
+};
 function book() {
   document.querySelectorAll('[data-k]').forEach(e => {
     const v = S.book[e.dataset.k] || '';
@@ -434,17 +450,17 @@ function book() {
 }
 function authors() {
   const f = (n, k, t, v) => `<label>${t}<input id="a-${k}${n}" data-n="${n}" data-a="${k}" value="${escA(v)}"></label>`;
-  $('authors').innerHTML = S.book.authors.map((a, n) => `<div class="two">${f(n, 'first', n ? 'Имя соавтора' : 'Имя автора', a.first)}${f(n, 'middle', 'Отчество', a.middle)}</div>${f(n, 'last', 'Фамилия', a.last)}${a.nick ? f(n, 'nick', 'Псевдоним', a.nick) : ''}${n ? `<button class="link" data-rm="${n}" style="margin:-8px 0 8px">Убрать соавтора</button>` : ''}`).join('');
+  $('authors').innerHTML = S.book.authors.map((a, n) => `<div class="two">${f(n, 'first', n ? L('Имя соавтора') : L('Имя автора'), a.first)}${f(n, 'middle', L('Отчество'), a.middle)}</div>${f(n, 'last', L('Фамилия'), a.last)}${a.nick ? f(n, 'nick', L('Псевдоним'), a.nick) : ''}${n ? `<button class="link" data-rm="${n}" style="margin:-8px 0 8px">${L('Убрать соавтора')}</button>` : ''}`).join('');
 }
 const nameOf = a => [a.first, a.middle, a.last].map(s => (s || '').trim()).filter(Boolean).join(' ') || (a.nick || '').trim();
 const names = () => S.book.authors.map(nameOf).filter(Boolean).join(', ');
 function head() {
-  $('hT').textContent = S.book.title || 'Без названия';
-  $('hA').textContent = [names() || 'Автор не указан', S.book.year].filter(Boolean).join(', ');
+  $('hT').textContent = S.book.title || L('Без названия');
+  $('hA').textContent = [names() || L('Автор не указан'), S.book.year].filter(Boolean).join(', ');
   const u = src(S.cover);
   document.querySelectorAll('.cov').forEach(c => { const v = u ? `url("${u}")` : ''; if (c.dataset.u !== S.cover) { c.style.backgroundImage = v; c.dataset.u = S.cover } });
   $('dropI').style.display = u ? 'none' : '';
-  $('dropT').textContent = u ? 'Заменить обложку' : 'Вставить обложку';
+  $('dropT').textContent = u ? L('Заменить обложку') : L('Вставить обложку');
   $('noCov').hidden = !u;
 }
 $('pB').addEventListener('input', e => {
@@ -458,21 +474,20 @@ $('addA').onclick = () => { S.book.authors.push({ first: '', middle: '', last: '
 $('authors').onclick = e => { const n = e.target.dataset.rm; if (n) { S.book.authors.splice(n, 1); snap(); authors(); head() } };
 /* Поиск книги в браузере, как в Сортировщике. Поисковик запоминается. */
 const ENG = { yandex: 'Яндекс', google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo' };
-const eng = k => { if (ENG[k]) localStorage.engine = k; const e = ENG[localStorage.engine] ? localStorage.engine : 'yandex'; $('webN').textContent = ENG[e]; return e };
-eng();
+const eng = k => { if (ENG[k]) localStorage.engine = k; const e = ENG[localStorage.engine] ? localStorage.engine : LANG === 'en' ? 'google' : 'yandex'; $('webN').textContent = L(ENG[e]); return e };;
 $('web').onclick = () => {
   const q = [names(), S.book.title.trim()].filter(Boolean).join(' ');
-  if (!q) { $('f-title').focus(); return toast('Сначала впишите автора или название') }
-  inv('search_web', { engine: eng(), query: q }).catch(e => fail('Браузер не открылся', e));
+  if (!q) { $('f-title').focus(); return toast(L('Сначала впишите автора или название')) }
+  inv('search_web', { engine: eng(), query: q }).catch(e => fail(L('Браузер не открылся'), e));
 };
-$('webE').onclick = () => { const r = $('webE').getBoundingClientRect(); menu(r.left, r.bottom + 4, Object.entries(ENG).map(([k, v]) => [v, () => eng(k), k === eng() ? '✓' : ''])) };
+$('webE').onclick = () => { const r = $('webE').getBoundingClientRect(); menu(r.left, r.bottom + 4, Object.entries(ENG).map(([k, v]) => [L(v), () => eng(k), k === eng() ? '✓' : ''])) };
 /** Обычную картинку берём как есть, слишком большую или непонятную читалкам пережимаем в JPEG. */
 function pic(f) {
-  if (!f || !/^image\//.test(f.type)) return toast('Для обложки нужна картинка');
+  if (!f || !/^image\//.test(f.type)) return toast(L('Для обложки нужна картинка'));
   const rd = new FileReader();
   rd.onload = () => {
     const im = new Image();
-    im.onerror = () => toast('Эту картинку не удалось открыть');
+    im.onerror = () => toast(L('Эту картинку не удалось открыть'));
     im.onload = () => {
       let u = rd.result;
       if (!/^image\/(jpeg|png)$/.test(f.type) || im.height > 2400 || f.size > 3e6) {
@@ -508,7 +523,7 @@ function coverFrom(bin, raw) {
   snap(); head(); setTab('B');
   // Отдельный шаг истории: отмена вернёт картинку в текст, а обложка останется.
   dropRaw(raw); snap(); tree(); chapter(true);
-  toast('Картинка перенесена в обложку', 'Оставить и в тексте', () => go(-1));
+  toast(L('Картинка перенесена в обложку'), L('Оставить и в тексте'), () => go(-1));
 }
 let pull = null;
 ed.addEventListener('dragstart', e => {
@@ -558,31 +573,31 @@ function fill(f, p) {
   if (timer) snap();
   const l = linesOf(boxOf(p.r.cloneContents())), t = l.join(' '), k = f.dataset.k;
   if (!t) return;
-  let done = 'Поле заполнено';
-  if (k === 'ann') { S.book.ann = [S.book.ann.trim(), ...l].filter(Boolean).join('\n'); done = 'Текст добавлен в описание' }
+  let done = L('Поле заполнено');
+  if (k === 'ann') { S.book.ann = [S.book.ann.trim(), ...l].filter(Boolean).join('\n'); done = L('Текст добавлен в описание') }
   else if (k === 'year' || k === 'num') {
     const n = k === 'year' ? t.match(/(?<!\d)(1[5-9]|20)\d\d(?!\d)/g)?.pop() : t.match(/\d+/)?.[0];
-    if (!n) return toast(k === 'year' ? 'В выделенном тексте нет года' : 'В выделенном тексте нет номера');
+    if (!n) return toast(k === 'year' ? L('В выделенном тексте нет года') : L('В выделенном тексте нет номера'));
     S.book[k] = n;
   } else if (k) S.book[k] = k === 'title' ? l.reduce(glue) : t;
   else {
     const a = S.book.authors[f.dataset.n], w = t.replace(/[,;.]+$/, '').split(' '), pat = s => s.length > 5 && /(вич|вна|ична)$/i.test(s);
     if (w.length === 1 || f.dataset.a === 'nick') a[f.dataset.a] = w.join(' ');
-    else if (w.length > 4) return toast('Это не похоже на имя. Выделите только автора');
+    else if (w.length > 4) return toast(L('Это не похоже на имя. Выделите только автора'));
     else if (w.length === 3 && pat(w[2])) [a.last, a.first, a.middle] = w;
     else { a.first = w[0]; a.last = w[w.length - 1]; a.middle = w.slice(1, -1).join(' ') }
-    done = 'Автор заполнен';
+    done = L('Автор заполнен');
   }
   snap(); book(); setTab('B');
-  toast(done, 'Отменить', () => go(-1));
+  toast(done, L('Отменить'), () => go(-1));
 }
 /** Выделенный заголовок становится главой, и текст под ним до конца открытой главы уходит в неё.
     Без to глава встаёт сразу за открытой, чтобы порядок текста не изменился. */
 function chapterFrom(r, to, pos) {
-  if (inRaw(r.startContainer) || inRaw(r.endContainer)) return toast('Выделите строку обычного текста');
+  if (inRaw(r.startContainer) || inRaw(r.endContainer)) return toast(L('Выделите строку обычного текста'));
   const title = linesOf(boxOf(r.cloneContents())).reduce(glue, '');
   if (!title) return;
-  if (title.length > 300) return toast('Это длинно для заголовка. Выделите только его строку');
+  if (title.length > 300) return toast(L('Это длинно для заголовка. Выделите только его строку'));
   if (timer) snap();
   const f = find(S.cur), tail = document.createRange();
   tail.setStart(r.endContainer, r.endOffset); tail.setEnd(ed, ed.childNodes.length);
@@ -607,7 +622,7 @@ function chapterFrom(r, to, pos) {
   T.querySelector('li.on')?.scrollIntoView({ block: 'nearest' });
   // Бросить можно и мимо, поэтому говорим, где глава оказалась.
   const w = find(c.id), pr = w.l[w.i - 1], by = pr || w.par, n = by && (by.title.length > 40 ? by.title.slice(0, 40).trim() + '…' : by.title);
-  toast('Глава создана' + (by ? ` ${pr ? 'после' : 'внутри'} «${n}»` : ' в начале') + (c.html ? ', текст под заголовком перешёл в неё' : ''), 'Отменить', () => go(-1));
+  toast((by ? F(pr ? 'Глава создана после «{0}»' : 'Глава создана внутри «{0}»', n) : L('Глава создана в начале')) + (c.html ? L(', текст под заголовком перешёл в неё') : ''), L('Отменить'), () => go(-1));
 }
 function setTab(t) { place = '';  for (const x of 'BC') { $('tab' + x).setAttribute('aria-selected', x === t); $('p' + x).hidden = x !== t } }
 $('tabB').onclick = $('head').onclick = () => setTab('B');
@@ -642,7 +657,7 @@ const ask = (title, text, ...btn) => new Promise(done => {
   d.onclose = () => done(r);
   d.showModal(); $('askBtns').querySelector('.go').focus();
 });
-const fail = (t, e) => ask(t, String(e), 'Понятно');
+const fail = (t, e) => ask(t, R(e), L('Понятно'));
 const fmt = c => {
   ed.focus();
   if (c === 'note') return addNote();
@@ -653,10 +668,10 @@ const fmt = c => {
 ed.addEventListener('contextmenu', e => {
   e.preventDefault();
   const fn = e.target.closest('sup[data-id]');
-  if (fn) { const i = fn.dataset.id; return menu(e.clientX, e.clientY, [['Изменить текст сноски', () => $('t-' + i).focus()], ['Удалить сноску', () => rmNote(i)]]) }
+  if (fn) { const i = fn.dataset.id; return menu(e.clientX, e.clientY, [[L('Изменить текст сноски'), () => $('t-' + i).focus()], [L('Удалить сноску'), () => rmNote(i)]]) }
   const raw = inRaw(e.target);
   const bin = raw && (e.target.dataset.bin || raw.querySelector('img[data-bin]')?.dataset.bin);
-  if (raw) return menu(e.clientX, e.clientY, [...(bin && imgs[bin] ? [['Сделать обложкой', () => coverFrom(bin, raw.dataset.raw)]] : []), ['Удалить блок', () => { if (timer) snap(); raw.remove(); sync(); snap(); toast('Блок удалён', 'Вернуть', () => go(-1)) }, '', 'hotm']]);
+  if (raw) return menu(e.clientX, e.clientY, [...(bin && imgs[bin] ? [[L('Сделать обложкой'), () => coverFrom(bin, raw.dataset.raw)]] : []), [L('Удалить блок'), () => { if (timer) snap(); raw.remove(); sync(); snap(); toast(L('Блок удалён'), L('Вернуть'), () => go(-1)) }, '', 'hotm']]);
   let r = inEd();
   const own = r && !r.collapsed;
   if (!own) {
@@ -672,26 +687,26 @@ ed.addEventListener('contextmenu', e => {
   }
   const k = r && r.toString().trim(), q = r?.cloneRange();
   menu(e.clientX, e.clientY, [
-    ['Создать сноску', k && (() => addNote(q)), 'Ctrl+Alt+F', 'hotm'],
-    ['Вырезать', k && (() => { document.execCommand('cut'); sync() }), 'Ctrl+X'],
-    ['Копировать', k && (() => document.execCommand('copy')), 'Ctrl+C'],
-    ['Вставить', pasteMenu, 'Ctrl+V'],
-    ['Жирный', k && (() => fmt('bold')), 'Ctrl+B'],
-    ['Курсив', k && (() => fmt('italic')), 'Ctrl+I'],
-    ['Подзаголовок', () => fmt('sub')],
-    ['Начать отсюда новую главу', () => splitAt(q)],
-    ...(own && k ? [['Сделать заголовком новой главы', () => chapterFrom(q)]] : []),
+    [L('Создать сноску'), k && (() => addNote(q)), 'Ctrl+Alt+F', 'hotm'],
+    [L('Вырезать'), k && (() => { document.execCommand('cut'); sync() }), 'Ctrl+X'],
+    [L('Копировать'), k && (() => document.execCommand('copy')), 'Ctrl+C'],
+    [L('Вставить'), pasteMenu, 'Ctrl+V'],
+    [L('Жирный'), k && (() => fmt('bold')), 'Ctrl+B'],
+    [L('Курсив'), k && (() => fmt('italic')), 'Ctrl+I'],
+    [L('Подзаголовок'), () => fmt('sub')],
+    [L('Начать отсюда новую главу'), () => splitAt(q)],
+    ...(own && k ? [[L('Сделать заголовком новой главы'), () => chapterFrom(q)]] : []),
   ]);
 });
 function splitAt(r) {
   const n = topOf(r?.startContainer), k = [...ed.children].indexOf(n);
-  if (k < 1) return toast('Выше этого места в главе нет текста');
+  if (k < 1) return toast(L('Выше этого места в главе нет текста'));
   if (timer) snap();
   const d = document.createElement('div');
   [...ed.children].slice(k).forEach(x => d.append(x));
   const f = find(S.cur);
   f.c.html = htmlOf(ed);
-  const c = chap('Новая глава', htmlOf(d));
+  const c = chap(L('Новая глава'), htmlOf(d));
   f.c.kids.length ? f.c.kids.unshift(c) : f.l.splice(f.i + 1, 0, c);
   S.cur = c.id;
   snap(); all(); $('ct').focus(); $('ct').select();
@@ -708,13 +723,13 @@ let D = null, moved = false;
 const rowMenu = (id, x, y) => {
   const f = find(id), p = f.l[f.i - 1];
   menu(x, y, [
-    ['Добавить подглаву', () => { S.cur = id; add(true) }],
-    ['Выше', p && (() => move(id, p.id, 'before')), 'Alt+↑'],
-    ['Ниже', f.l[f.i + 1] && (() => move(id, f.l[f.i + 1].id, 'after')), 'Alt+↓'],
-    ['Вложить в предыдущую', p && (() => move(id, p.id, 'inside')), 'Alt+→'],
-    ['Вынести на уровень выше', f.par && (() => move(id, f.par.id, 'after')), 'Alt+←'],
-    ['Объединить с предыдущей', p && !p.kids.length && (() => join(id))],
-    ['Удалить', () => del(id), 'Delete', 'hotm'],
+    [L('Добавить подглаву'), () => { S.cur = id; add(true) }],
+    [L('Выше'), p && (() => move(id, p.id, 'before')), 'Alt+↑'],
+    [L('Ниже'), f.l[f.i + 1] && (() => move(id, f.l[f.i + 1].id, 'after')), 'Alt+↓'],
+    [L('Вложить в предыдущую'), p && (() => move(id, p.id, 'inside')), 'Alt+→'],
+    [L('Вынести на уровень выше'), f.par && (() => move(id, f.par.id, 'after')), 'Alt+←'],
+    [L('Объединить с предыдущей'), p && !p.kids.length && (() => join(id))],
+    [L('Удалить'), () => del(id), 'Delete', 'hotm'],
   ]);
 };
 T.addEventListener('click', e => {
@@ -779,7 +794,7 @@ addEventListener('pointermove', e => {
     if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 6) return;
     moved = true;
     D.g = document.createElement('div'); D.g.id = 'ghost';
-    D.g.textContent = find(D.id).c.title || 'Без названия';
+    D.g.textContent = find(D.id).c.title || L('Без названия');
     document.body.append(D.g);
     T.querySelector(`[data-id="${D.id}"]`)?.classList.add('drag');
     document.body.style.cursor = 'grabbing';
@@ -818,21 +833,26 @@ const docNow = () => ({ book: S.book, cover: S.cover, ch: S.ch, notes: S.notes, 
 async function leave() {
   if (timer) snap();
   if (!dirty()) return true;
-  const r = await ask('Сохранить изменения?', `В книге «${S.book.title || 'Без названия'}» есть изменения, не записанные в файл.`, 'Сохранить', 'Не сохранять', 'Отмена');
+  const r = await ask(L('Сохранить изменения?'), F('В книге «{0}» есть изменения, не записанные в файл.', S.book.title || L('Без названия')), L('Сохранить'), L('Не сохранять'), L('Отмена'));
   return r === 1 || r === 0 && await save();
 }
 /** Книга убирается из окна и из черновика, файл на диске остаётся как был. */
 async function closeBook() {
   if (!await leave()) return;
   const t = S.book.title.trim();
-  load(await inv('new_book'), {});
+  load(await fresh(), {});
   await saveBase(); await writeDraft();
   setTab('B');
-  toast(t ? `Книга «${t}» закрыта` : 'Книга закрыта');
+  toast(t ? F('Книга «{0}» закрыта', t) : L('Книга закрыта'));
+}
+async function fresh() {
+  const d = await inv('new_book');
+  if (LANG === 'en') { d.book.lang = 'en'; d.ch.forEach(c => c.title = L(c.title)) }
+  return d;
 }
 async function newBook() {
   if (!await leave()) return;
-  load(await inv('new_book'), {});
+  load(await fresh(), {});
   await saveBase(); await writeDraft();
   setTab('B'); $('f-title').focus();
 }
@@ -842,64 +862,64 @@ async function openBook(path) {
   if (!path) return;
   if (/\.(docx|docm|rtf|doc)$/i.test(path) || /\.zip$/i.test(path) && await inv('zip_has_doc', { path })) return openDoc(path);
   let o;
-  try { o = await inv('open_book', { path }) } catch (e) { return fail('Книга не открылась', e) }
+  try { o = await inv('open_book', { path }) } catch (e) { return fail(L('Книга не открылась'), e) }
   // Архив не перезаписываем: книга из него сохраняется отдельным файлом fb2.
   const zip = /\.zip$/i.test(path);
   load(o.doc, { path: zip ? '' : path, foreign: !zip });
   setTab('C');
   await saveBase(); await writeDraft();
-  if (o.warnings.length) await ask('Книга открыта с замечаниями', o.warnings.map(w => '• ' + w).join('\n'), 'Понятно');
-  else toast('Книга открыта' + (o.encoding === 'UTF-8' ? '' : `. Кодировка была ${o.encoding}, при сохранении станет UTF-8`));
+  if (o.warnings.length) await ask(L('Книга открыта с замечаниями'), o.warnings.map(w => '• ' + R(w)).join('\n'), L('Понятно'));
+  else toast(L('Книга открыта') + (o.encoding === 'UTF-8' ? '' : F('. Кодировка была {0}, при сохранении станет UTF-8', o.encoding)));
 }
 /** Документ открывается как новая книга, сам файл docx или rtf не меняется. */
 async function openDoc(path) {
   docPath = path; on = {};
-  try { await preview() } catch (e) { docPath = ''; return fail('Документ не открылся', e) }
+  try { await preview() } catch (e) { docPath = ''; return fail(L('Документ не открылся'), e) }
   step(2);
   $('dImp').showModal(); $('replace').focus();
 }
 async function applyDoc() {
   let r;
-  try { r = (await inv('open_doc', { path: docPath, on, full: true })).book } catch (e) { return fail('Документ не открылся', e) }
+  try { r = (await inv('open_doc', { path: docPath, on, full: true })).book } catch (e) { return fail(L('Документ не открылся'), e) }
   $('dImp').close();
   load(r.doc, {});
   saved = -1; status();
   setTab('B'); $('pB').scrollTop = 0;
   await saveBase(); await writeDraft();
-  if (r.warnings.length) await ask('Документ открыт с замечаниями', r.warnings.map(w => '• ' + w).join('\n'), 'Понятно');
+  if (r.warnings.length) await ask(L('Документ открыт с замечаниями'), r.warnings.map(w => '• ' + R(w)).join('\n'), L('Понятно'));
   else {
-    const k = S.book, got = [k.title && 'название', names() && 'автор', k.year && 'год', k.ann && 'описание', S.cover && 'обложка'].filter(Boolean);
-    toast((got.length ? `Слева заполнено: ${got.join(', ')}. ` : '') + (k.title && names() ? 'Осталось выбрать жанр' : 'Впишите ' + [!k.title && 'название', !names() && 'автора'].filter(Boolean).join(' и ')));
+    const k = S.book, got = [k.title && L('название'), names() && L('автор'), k.year && L('год'), k.ann && L('описание'), S.cover && L('обложка')].filter(Boolean);
+    toast((got.length ? F('Слева заполнено: {0}. ', got.join(', ')) : '') + (k.title && names() ? L('Осталось выбрать жанр') : L('Впишите ') + [!k.title && L('название'), !names() && L('автора')].filter(Boolean).join(L(' и '))));
   }
 }
 let acts = [];
 async function problems() {
   const c = [], to = k => () => { setTab('B'); $(k).focus() };
-  if (!S.book.title.trim()) c.push(['Нет названия книги', to('f-title')]);
-  if (!names()) c.push(['Не указан автор', to('a-first0')]);
-  if (!S.cover) c.push(['Нет обложки. Книга откроется и без неё', to('drop')]);
+  if (!S.book.title.trim()) c.push([L('Нет названия книги'), to('f-title')]);
+  if (!names()) c.push([L('Не указан автор'), to('a-first0')]);
+  if (!S.cover) c.push([L('Нет обложки. Книга откроется и без неё'), to('drop')]);
   const twice = coverRaws();
-  if (twice.length) c.push(['Обложка стоит ещё и картинкой в тексте', () => { twice.forEach(dropRaw); snap(); tree(); chapter(true); toast('Картинка убрана из текста, обложка осталась', 'Вернуть', () => go(-1)) }]);
+  if (twice.length) c.push([L('Обложка стоит ещё и картинкой в тексте'), () => { twice.forEach(dropRaw); snap(); tree(); chapter(true); toast(L('Картинка убрана из текста, обложка осталась'), L('Вернуть'), () => go(-1)) }]);
   const T0 = (B.title0 || '').toLowerCase(), H0 = (X.head_title || '').toLowerCase();
-  if (T0 && H0.includes(T0) && S.book.title.trim() && !H0.includes(S.book.title.trim().toLowerCase())) c.push([`На первой странице книги осталось старое название: «${X.head_title}»`, headTitle]);
+  if (T0 && H0.includes(T0) && S.book.title.trim() && !H0.includes(S.book.title.trim().toLowerCase())) c.push([F('На первой странице книги осталось старое название: «{0}»', X.head_title), headTitle]);
   walk(x => {
-    if (!x.html && !x.kids.length) c.push([`Пустая глава: ${x.title || 'без названия'}`, () => { setTab('C'); openC(x.id); ed.focus() }]);
-    noteIds(x).forEach(i => { if (!(S.notes[i] || '').trim()) c.push([`У сноски ${nums[i]} нет текста`, () => { openC(x.id); $('t-' + i)?.focus() }]) });
+    if (!x.html && !x.kids.length) c.push([F('Пустая глава: {0}', x.title || L('без названия')), () => { setTab('C'); openC(x.id); ed.focus() }]);
+    noteIds(x).forEach(i => { if (!(S.notes[i] || '').trim()) c.push([F('У сноски {0} нет текста', nums[i]), () => { openC(x.id); $('t-' + i)?.focus() }]) });
   });
-  for (const t of await inv('check_book', { doc: docNow() })) c.push([t[0].toUpperCase() + t.slice(1), null]);
+  for (const t of await inv('check_book', { doc: docNow() })) { const m = R(t); c.push([m[0].toUpperCase() + m.slice(1), null]) };
   return c;
 }
 function headTitle() {
   X.head = X.head.map(h => h.startsWith('<title') ? `<title>${names() ? `<p>${esc(names())}</p>` : ''}<p>${esc(S.book.title.trim())}${(h.match(/<fn id="\w+"\/>/g) || []).join('')}</p></title>` : h);
   X.head_title = B.title0 = S.book.title.trim();
   saved = -1; saveBase(); store();
-  toast('Название на первой странице обновлено');
+  toast(L('Название на первой странице обновлено'));
 }
 async function report(saving) {
   if (timer) snap();
   acts = await problems();
-  $('checks').innerHTML = acts.map((x, n) => `<div class="chk bad">${ic('warn')}<span>${esc(x[0])}</span>${x[1] ? `<button data-n="${n}">Исправить</button>` : ''}</div>`).join('') || `<div class="chk">${ic('ok')}<span>Замечаний нет, книга готова</span></div>`;
-  $('dST').textContent = saving ? 'Проверка перед сохранением' : 'Проверка книги';
+  $('checks').innerHTML = acts.map((x, n) => `<div class="chk bad">${ic('warn')}<span>${esc(x[0])}</span>${x[1] ? `<button data-n="${n}">${L('Исправить')}</button>` : ''}</div>`).join('') || `<div class="chk">${ic('ok')}<span>${L('Замечаний нет, книга готова')}</span></div>`;
+  $('dST').textContent = saving ? L('Проверка перед сохранением') : L('Проверка книги');
   $('doSave').hidden = !saving;
   return new Promise(done => {
     const d = $('dSave');
@@ -913,7 +933,7 @@ async function report(saving) {
 $('checks').onclick = e => { const n = e.target.dataset.n; if (n) { $('dSave').close(); acts[n][1]() } };
 const fileName = () => {
   const a = S.book.authors[0] || {}, who = (a.last || a.nick || a.first || '').trim();
-  return ([who, S.book.title.trim() || 'Книга'].filter(Boolean).join(' - ').replace(/[<>:"/\\|?*\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').slice(0, 120).replace(/[. ]+$/, '') || 'Книга') + '.fb2';
+  return ([who, S.book.title.trim() || L('Книга')].filter(Boolean).join(' - ').replace(/[<>:"/\\|?*\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').slice(0, 120).replace(/[. ]+$/, '') || L('Книга')) + '.fb2';
 };
 let busy = false;
 async function save(as) {
@@ -934,10 +954,10 @@ async function save(as) {
     await inv('save_book', { doc: docNow(), path, backup: B.foreign && path === B.path });
     saved = mark; B.path = path; B.foreign = false;
     saveBase(); writeDraft(); status();
-    toast(first ? 'Книга сохранена: ' + path : 'Сохранено');
+    toast(first ? L('Книга сохранена: ') + path : L('Сохранено'));
     return true;
   } catch (e) {
-    await fail('Книга не сохранилась', e);
+    await fail(L('Книга не сохранилась'), e);
     return false;
   } finally { busy = false }
 }
@@ -949,8 +969,8 @@ async function view(doc, own) {
   let xml;
   // Картинки окно берёт у себя, гонять их туда и обратно незачем.
   const bare = Object.fromEntries(Object.entries(doc.imgs).map(([k, v]) => [k, { t: v.t, d: '' }]));
-  try { xml = new DOMParser().parseFromString(await inv('view_book', { doc: { ...doc, imgs: bare } }), 'text/xml') } catch (e) { return fail('Книгу не удалось показать', e) }
-  if (xml.querySelector('parsererror')) return fail('Книгу не удалось показать', 'В разметке книги есть ошибка');
+  try { xml = new DOMParser().parseFromString(await inv('view_book', { doc: { ...doc, imgs: bare } }), 'text/xml') } catch (e) { return fail(L('Книгу не удалось показать'), e) }
+  if (xml.querySelector('parsererror')) return fail(L('Книгу не удалось показать'), L('В разметке книги есть ошибка'));
   const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k); return e };
   const kid = (e, n) => [...(e?.children || [])].filter(x => x.localName === n);
   const href = e => ([...e.attributes].find(a => a.localName === 'href')?.value || '').replace(/^#/, '');
@@ -964,7 +984,7 @@ async function view(doc, own) {
     const t = n.localName;
     if (t === 'image') {
       const b = doc.imgs[href(n)], m = el('img');
-      if (!b) return '[картинки нет в файле]';
+      if (!b) return L('[картинки нет в файле]');
       m.src = `data:${b.t};base64,${b.d}`; m.alt = n.getAttribute('alt') || '';
       return m;
     }
@@ -980,7 +1000,7 @@ async function view(doc, own) {
     for (const a of ['colspan', 'rowspan']) if (n.getAttribute(a)) e.setAttribute(a, n.getAttribute(a));
     return e;
   };
-  const vb = $('vb'), fix = f => { const b = el('button', 'fix', 'Править'); b.onclick = () => { $('dView').close(); f() }; return b };
+  const vb = $('vb'), fix = f => { const b = el('button', 'fix', L('Править')); b.onclick = () => { $('dView').close(); f() }; return b };
   vNotes = {}; vHeads = [];
   const mark = (e, t, d) => vHeads.push({ e, t, d });
   const root = xml.documentElement, ti = kid(kid(root, 'description')[0], 'title-info')[0], out = [];
@@ -988,13 +1008,13 @@ async function view(doc, own) {
   const front = el('div', 'v-front'), cov = kid(ti, 'coverpage')[0]?.firstElementChild;
   if (cov) front.append(draw(cov));
   const who = kid(ti, 'author').map(a => ['first-name', 'middle-name', 'last-name'].map(k => txt(kid(a, k)[0])).filter(Boolean).join(' ') || txt(kid(a, 'nickname')[0])).filter(Boolean).join(', ');
-  front.append(el('p', '', who), el('h1', '', txt(kid(ti, 'book-title')[0]) || 'Без названия'));
+  front.append(el('p', '', who), el('h1', '', txt(kid(ti, 'book-title')[0]) || L('Без названия')));
   const sq = kid(ti, 'sequence')[0], line = [sq && [sq.getAttribute('name'), sq.getAttribute('number')].filter(Boolean).join(', '), txt(kid(ti, 'date')[0])].filter(Boolean).join(' · ');
   if (line) front.append(el('p', '', line));
   const ann = kid(ti, 'annotation')[0];
   if (ann) { const a = draw(ann); a.className = 'v-ann'; front.append(a) }
   if (own) front.append(fix(() => setTab('B')));
-  mark(front, 'Обложка и описание', 0);
+  mark(front, L('Обложка и описание'), 0);
   out.push(front);
 
   /** Раздел файла и глава из дерева идут парой, чтобы из просмотра можно было попасть в правку. */
@@ -1031,7 +1051,7 @@ async function view(doc, own) {
         r.dataset.id = x.id;
         h.append(r);
       }
-      mark(h, line1(kid(b, 'title')[0]) || 'Примечания', 0);
+      mark(h, line1(kid(b, 'title')[0]) || L('Примечания'), 0);
       w.append(h);
     } else {
       let i = 0;
@@ -1040,7 +1060,7 @@ async function view(doc, own) {
     out.push(w);
   });
   vb.replaceChildren(...out);
-  $('toc').innerHTML = vHeads.map((h, n) => `<button data-n="${n}" style="--d:${h.d}">${esc(h.t) || 'Без названия'}</button>`).join('');
+  $('toc').innerHTML = vHeads.map((h, n) => `<button data-n="${n}" style="--d:${h.d}">${esc(h.t) || L('Без названия')}</button>`).join('');
   $('vn').hidden = true;
   $('dView').showModal();
   const at = own && doc.ch[0]?.id !== S.cur && find(S.cur)?.par !== doc.ch[0] && vb.querySelector(`[data-ch="${S.cur}"]`);
@@ -1086,13 +1106,40 @@ $('view').onclick = viewNow;
 /** Из окна с галочками: какой получится книга, если создать главы прямо сейчас. */
 $('look').onclick = async () => {
   if (!docPath) return view({ ...docNow(), ch: chunks() });
-  try { await view((await inv('open_doc', { path: docPath, on, full: true })).book.doc) } catch (e) { fail('Документ не открылся', e) }
+  try { await view((await inv('open_doc', { path: docPath, on, full: true })).book.doc) } catch (e) { fail(L('Документ не открылся'), e) }
 };
 $('new').onclick = newBook;
 $('open').onclick = () => openBook();
 $('close').onclick = closeBook;
 $('save').onclick = () => save();
-$('saveAs').onclick = () => { const r = $('saveAs').getBoundingClientRect(); menu(r.right - 240, r.bottom + 4, [['Сохранить', () => save(), 'Ctrl+S'], ['Сохранить как…', () => save(true), 'Ctrl+Shift+S'], ['Проверить книгу', () => report(false)]]) };
+$('saveAs').onclick = () => { const r = $('saveAs').getBoundingClientRect(); menu(r.right - 240, r.bottom + 4, [[L('Сохранить'), () => save(), 'Ctrl+S'], [L('Сохранить как…'), () => save(true), 'Ctrl+Shift+S'], [L('Проверить книгу'), () => report(false)]]) };
+
+/* ---------- язык ---------- */
+// Надписи из index.html запоминаются один раз, пока окно ещё пустое.
+const marks = [], RU = /[А-Яа-яЁё]/;
+for (const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); w.nextNode();) {
+  const n = w.currentNode, s = n.data.trim();
+  if (RU.test(s) && n.parentNode.tagName !== 'SCRIPT') marks.push([v => n.data = n.data.replace(n.data.trim(), () => v), s]);
+}
+for (const a of ['title', 'aria-label', 'placeholder', 'data-empty'])
+  document.querySelectorAll(`[${a}]`).forEach(e => { const s = e.getAttribute(a); if (RU.test(s)) marks.push([v => e.setAttribute(a, v), s]) });
+function words() {
+  document.documentElement.lang = LANG;
+  marks.forEach(([put, s]) => put(L(s)));
+  genres(); eng();
+  $('lang').textContent = LANG === 'en' ? 'Русский' : 'English';
+  $('lang').title = LANG === 'en' ? 'Переключить на русский' : 'Switch to English';
+  return inv('set_lang', { en: LANG === 'en' });
+}
+$('lang').onclick = async () => {
+  if (timer) snap();
+  localStorage.lang = LANG = LANG === 'en' ? 'ru' : 'en';
+  words();
+  // В нетронутой новой книге язык и название первой главы тоже меняются.
+  const c = S.ch[0];
+  if (!B.path && !dirty() && !S.book.title && !names() && !S.cover && S.ch.length === 1 && !c.html && !c.kids.length) { load(await fresh(), {}); return saveBase() }
+  all(true);
+};
 
 /* ---------- справка ---------- */
 // Какой раздел справки относится к месту, где сейчас пользователь: окно поверх программы, поле, текст или вкладка.
@@ -1103,7 +1150,7 @@ addEventListener('pointerdown', placed, true);
 const showHelp = () => {
   const d = [...document.querySelectorAll('dialog[open]')].pop();
   const p = d ? d.id : place && !$(place).hidden ? place : $('pB').hidden ? 'pC' : 'pB';
-  inv('open_help', { topic: TOPICS[p] }).catch(e => fail('Справка не открылась', e));
+  inv('open_help', { topic: TOPICS[p] }).catch(e => fail(L('Справка не открылась'), e));
 };
 $('help').onclick = showHelp;
 document.querySelectorAll('[data-help]').forEach(b => b.onclick = showHelp);
@@ -1140,15 +1187,17 @@ function all(stay) { book(); tree(); chapter(stay); btns(); status() }
 (async () => {
   document.execCommand('defaultParagraphSeparator', false, 'p');
   setH(190); setTab('C');
+  localStorage.lang = LANG;
+  await words();
   const s = await inv('start');
   APP = s.name;
   let d, b;
   try { d = JSON.parse(s.draft); b = JSON.parse(s.base) } catch { }
   if (d && b && d.id === b.B.id && d.S?.ch) {
     load({ x: b.X, imgs: b.imgs, book: d.S.book }, b.B, d.S);
-    if (d.dirty) { saved = -1; status(); toast('Открыт черновик с прошлого раза') }
+    if (d.dirty) { saved = -1; status(); toast(L('Открыт черновик с прошлого раза')) }
   } else {
-    load(await inv('new_book'), {});
+    load(await fresh(), {});
     await saveBase();
     setTab('B');
   }
@@ -1157,5 +1206,5 @@ function all(stay) { book(); tree(); chapter(stay); btns(); status() }
     await Promise.race([writeDraft(), new Promise(r => setTimeout(r, 4000))]);
   });
   if (s.file) openBook(s.file);
-})().catch(e => fail('Программа не запустилась', e));
+})().catch(e => fail(L('Программа не запустилась'), e));
 }

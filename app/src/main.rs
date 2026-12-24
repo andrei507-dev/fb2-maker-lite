@@ -7,9 +7,25 @@ use fb2core::{docs, export, import, model::Doc, model::Opened, split};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_window_state::StateFlags;
+
+/// Язык окна. Выбирает его ui/app.js, здесь он нужен системным окнам и справке.
+static ENGLISH: AtomicBool = AtomicBool::new(false);
+
+fn t(ru: &'static str, en: &'static str) -> &'static str {
+    if ENGLISH.load(Ordering::Relaxed) { en } else { ru }
+}
+
+#[tauri::command(async)]
+fn set_lang(app: AppHandle, en: bool) {
+    // Открытая справка осталась бы на прежнем языке.
+    if ENGLISH.swap(en, Ordering::Relaxed) != en {
+        help::close_help(app);
+    }
+}
 
 /// Имя программы задано в одном месте: productName в tauri.conf.json.
 fn name(app: &AppHandle) -> String {
@@ -66,13 +82,13 @@ fn split_text(text: String, on: HashMap<usize, bool>) -> split::Split {
 
 #[tauri::command(async)]
 fn pick_open(app: AppHandle, window: tauri::WebviewWindow) -> Option<PathBuf> {
-    let f = app.dialog().file().set_parent(&window).add_filter("Книги и документы", &["fb2", "zip", "docx", "docm", "rtf", "doc"]).blocking_pick_file()?;
+    let f = app.dialog().file().set_parent(&window).add_filter(t("Книги и документы", "Books and documents"), &["fb2", "zip", "docx", "docm", "rtf", "doc"]).blocking_pick_file()?;
     f.into_path().ok()
 }
 
 #[tauri::command(async)]
 fn pick_save(app: AppHandle, window: tauri::WebviewWindow, file: String) -> Option<PathBuf> {
-    let f = app.dialog().file().set_parent(&window).add_filter("Книга fb2", &["fb2"]).set_file_name(file).blocking_save_file()?;
+    let f = app.dialog().file().set_parent(&window).add_filter(t("Книга fb2", "fb2 book"), &["fb2"]).set_file_name(file).blocking_save_file()?;
     f.into_path().ok()
 }
 
@@ -130,7 +146,7 @@ fn main() {
                 .build(),
         )
         .invoke_handler(tauri::generate_handler![
-            start, save_draft, new_book, split_text, pick_open, pick_save, open_book, zip_has_doc, open_doc, view_book, check_book, save_book, web::search_web, help::open_help, help::close_help
+            start, set_lang, save_draft, new_book, split_text, pick_open, pick_save, open_book, zip_has_doc, open_doc, view_book, check_book, save_book, web::search_web, help::open_help, help::close_help
         ])
         .setup(|app| {
             let main = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())

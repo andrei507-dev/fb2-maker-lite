@@ -215,15 +215,16 @@ fn scan(raw: &str, whole: bool) -> Scan {
 }
 
 fn build(q: &Scan, on: &HashMap<usize, bool>) -> (Vec<Chunk>, usize) {
+    let start = if crate::russian(q.lines.iter().map(|l| l.as_ref())) { "Начало" } else { "Beginning" };
     let mut out: Vec<Chunk> = vec![];
     let mut p = String::new();
     let mut hyph = 0;
-    fn flush(out: &mut Vec<Chunk>, p: &mut String) {
+    fn flush(out: &mut Vec<Chunk>, p: &mut String, start: &str) {
         if p.is_empty() {
             return;
         }
         if out.is_empty() {
-            out.push(Chunk { title: "Начало".into(), ps: vec![], part: false });
+            out.push(Chunk { title: start.into(), ps: vec![], part: false });
         }
         out.last_mut().unwrap().ps.push(std::mem::take(p));
     }
@@ -237,7 +238,7 @@ fn build(q: &Scan, on: &HashMap<usize, bool>) -> (Vec<Chunk>, usize) {
     }
     for (i, l) in q.lines.iter().enumerate() {
         if let Some(c) = heads.get(&i) {
-            flush(&mut out, &mut p);
+            flush(&mut out, &mut p, start);
             out.push(Chunk { title: c.title.clone(), ps: vec![], part: c.part });
             continue;
         }
@@ -247,17 +248,17 @@ fn build(q: &Scan, on: &HashMap<usize, bool>) -> (Vec<Chunk>, usize) {
         if l.is_empty() {
             // Пустая строка на стыке страниц не разрывает слово или фразу.
             if !(q.hard && glued(&p, q, i)) {
-                flush(&mut out, &mut p);
+                flush(&mut out, &mut p, start);
             }
             continue;
         }
         if !q.hard {
             p = l.clone();
-            flush(&mut out, &mut p);
+            flush(&mut out, &mut p, start);
             continue;
         }
         if !p.is_empty() && (l.starts_with("— ") || l.starts_with("– ")) && ".!?…:,".contains(last(&p)) {
-            flush(&mut out, &mut p);
+            flush(&mut out, &mut p, start);
         }
         let mut tail = p.chars().rev();
         let word_break = tail.next() == Some('-') && tail.next().is_some_and(char::is_alphabetic);
@@ -277,10 +278,10 @@ fn build(q: &Scan, on: &HashMap<usize, bool>) -> (Vec<Chunk>, usize) {
             p.push_str(l);
         }
         if ".!?…»".contains(last(l)) && len(l) * 4 < q.max * 3 {
-            flush(&mut out, &mut p);
+            flush(&mut out, &mut p, start);
         }
     }
-    flush(&mut out, &mut p);
+    flush(&mut out, &mut p, start);
     (out, hyph)
 }
 
@@ -354,5 +355,6 @@ mod tests {
         assert_eq!(r.chunks[0].ps, [p, "2", p]);
         assert!(split("", &HashMap::new()).chunks.is_empty());
         assert_eq!(split("просто слово", &HashMap::new()).chunks[0].title, "Начало");
+        assert_eq!(split("just words", &HashMap::new()).chunks[0].title, "Beginning");
     }
 }
