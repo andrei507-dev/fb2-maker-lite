@@ -1,0 +1,45 @@
+# Проверка и сборка программы для Windows на компьютерах GitHub.
+# Запускается, когда отправлена метка версии вида v1.0.0, или вручную на вкладке Actions.
+# Готовый архив появляется в Releases.
+name: Сборка
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Проверки
+        run: cargo test --locked
+
+      - name: Сборка
+        run: cargo build --release --locked -p fb2-maker
+
+      - name: Архив
+        shell: pwsh
+        run: |
+          $version = (Get-Content app/tauri.conf.json -Raw | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item target/release/fb2-maker.exe "out/FB2 Maker Lite.exe"
+          Compress-Archive -Path "out/FB2 Maker Lite.exe" -DestinationPath "FB2-Maker-Lite-$version.zip"
+          "ZIP=FB2-Maker-Lite-$version.zip" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: ${{ env.ZIP }}
+
+      - name: В Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME $env:ZIP --title "FB2 Maker Lite $env:GITHUB_REF_NAME" --notes "Скачайте архив, распакуйте и запустите. Установка не нужна, подробности в README."

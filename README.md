@@ -2,6 +2,10 @@
 
 Простой редактор для создания и правки книг fb2 в Windows. Работает без интернета.
 
+*English summary below.*
+
+![Главное окно: слева дерево глав, справа текст и сноски](docs/main.png)
+
 ## Что умеет
 
 - **Данные о книге и обложка** слева, текст главы и её сноски справа.
@@ -13,6 +17,23 @@
 
 Подробная справка встроена в программу: кнопка «Справка» или F1.
 
+![Просмотр готовой книги](docs/view.png)
+
+## Как установить
+
+1. Скачайте `FB2-Maker-Lite-….zip` в разделе [Releases](../../releases).
+2. Распакуйте `FB2 Maker Lite.exe` в любую папку и запустите. Установка не нужна.
+
+Нужна Windows 10 или 11. Программа не подписана сертификатом, поэтому при первом запуске Windows может показать синее окно «Система Windows защитила ваш компьютер». Нажмите «Подробнее» и «Выполнить в любом случае».
+
+В Windows 10 иногда не хватает компонента [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), его можно бесплатно поставить с сайта Microsoft.
+
+## Чего пока нет
+
+- Стихи, эпиграфы, цитаты, таблицы и картинки в тексте сохраняются без изменений, но править их нельзя.
+- Файлы epub, txt и pdf не открываются, текст из них можно вставить через буфер обмена.
+- Версии для Mac и Linux нет, интерфейс только на русском.
+
 ## Что где лежит
 
 - `core` – ядро на Rust: чтение и запись fb2, чистка текста, разбивка на главы. От окна не зависит.
@@ -21,12 +42,16 @@
 
 ## Сборка
 
+Нужны [Rust](https://rustup.rs) и Visual Studio Build Tools.
+
 ```powershell
 cargo test
 cargo build --release -p fb2-maker
 ```
 
 Готовая программа: `target\release\fb2-maker.exe`. Установка не нужна, но в Windows 10 может понадобиться компонент WebView2.
+
+При отправке метки версии вида `v1.0.0` GitHub сам проверяет и собирает программу и кладёт её в Releases (`.github/workflows/build.yml`).
 
 ## Как сменить название
 
@@ -52,3 +77,11 @@ cargo build --release -p fb2-maker
 ## Авторы
 
 Идея, проверка и все решения: Andrei. Код написан вместе с Claude (Anthropic).
+
+---
+
+## English summary
+
+FB2 Maker Lite is a small Windows editor for creating and editing fb2 e-books. Paste a whole book and it cleans the text, finds the chapters and builds a chapter tree you can rearrange by dragging. Footnotes are added with a right click and numbered automatically. It opens fb2, docx and rtf files (also inside zip) and fills in the author, year, description and cover when the document has them. There is a full preview, a check before saving and built-in help. Files are always saved in UTF-8. The interface is in Russian.
+
+Download the zip from [Releases](../../releases), unpack and run, no installation needed. The app is not code-signed, so Windows may show a SmartScreen warning on first start. To build it yourself: install [Rust](https://rustup.rs) and Visual Studio Build Tools, then run `cargo build --release -p fb2-maker`.
