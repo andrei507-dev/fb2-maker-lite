@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg hidden><defs>
+<g id="i-undo"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></g><g id="i-redo"><path d="m16 5 4 4-4 4M20 9H10a6 6 0 0 0 0 12h3"/></g>
+<g id="i-paste"><path d="M9 4h6v4H9zM9 6H5v15h14V6h-4M9 13h6M9 17h4"/></g><g id="i-open"><path d="M3 19V5h6l2 3h10v11z"/></g>
+<g id="i-down"><path d="m7 10 5 5 5-5"/></g><g id="i-more"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/></g>
+<g id="i-grip"><path d="M9 6v.01M9 12v.01M9 18v.01M15 6v.01M15 12v.01M15 18v.01" stroke-width="2.6"/></g>
+<g id="i-x"><path d="m6 6 12 12M18 6 6 18"/></g><g id="i-ok"><path d="m5 13 4 4L19 7"/></g><g id="i-warn"><path d="M12 7v6M12 17v.01"/><circle cx="12" cy="12" r="9.5"/></g>
+<g id="i-new"><path d="M6 3h8l5 5v13H6zM14 3v5h5M12 12v6M9 15h6"/></g><g id="i-pic"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-2 4 4"/></g>
+<g id="i-find"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></g><g id="i-eye"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>
+<g id="i-help"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.4 1-1.4 2.1M12 17.2v.01"/></g>
+</defs></svg>
+<div id="app">
+<aside aria-label="Книга и главы">
+  <button id="head" title="Открыть данные о книге"><span class="cov"></span><span><b id="hT"></b><span id="hA"></span></span></button>
+  <div role="tablist"><button role="tab" id="tabB" aria-controls="pB">Книга</button><button role="tab" id="tabC" aria-controls="pC">Главы</button></div>
+  <div class="pane" id="pB" role="tabpanel" aria-labelledby="tabB" hidden>
+    <button id="drop"><span class="cov"><svg id="dropI" viewBox="0 0 24 24"><use href="#i-pic"/></svg></span><span><span id="dropT">Вставить обложку</span><small>Перетащите сюда файл или картинку из текста. Или нажмите, чтобы выбрать файл</small></span></button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <button class="link" id="noCov" hidden>Убрать обложку</button>
+    <label>Название<input id="f-title" data-k="title"></label>
+    <div id="authors"></div>
+    <button class="link" id="addA" style="margin:-6px 0 10px">Добавить автора</button>
+    <div class="two"><label>Год<input id="f-year" data-k="year" inputmode="numeric"></label><label>Язык<select id="f-lang" data-k="lang"><option value="ru">Русский<option value="uk">Украинский<option value="be">Белорусский<option value="en">Английский<option value="de">Немецкий<option value="fr">Французский<option value="es">Испанский<option value="it">Итальянский<option value="pl">Польский<option value="kk">Казахский</select></label></div>
+    <div class="web"><button id="web" title="Откроется браузер, в поиске будут автор и название. Нужное можно скопировать и вставить сюда"><svg viewBox="0 0 24 24"><use href="#i-find"/></svg>Найти в интернете</button><button id="webE" aria-label="Выбрать поисковик" aria-haspopup="menu"><span id="webN"></span><svg viewBox="0 0 24 24"><use href="#i-down"/></svg></button></div>
+    <label>Жанр<select id="f-genre" data-k="genre"></select></label>
+    <div class="two n"><label>Серия<input id="f-series" data-k="series"></label><label>Номер<input id="f-num" data-k="num" inputmode="numeric"></label></div>
+    <label>Описание<textarea id="f-ann" data-k="ann"></textarea></label>
+  </div>
+  <div class="pane" id="pC" role="tabpanel" aria-labelledby="tabC">
+    <ul id="tree"></ul>
+    <div class="adds"><button id="addC">Новая глава</button><button id="addS">Подглава</button></div>
+    <p class="tip">Программа не увидела главу? Выделите её заголовок в тексте и перетащите сюда.</p>
+  </div>
+</aside>
+<main>
+  <div class="bar" role="toolbar" aria-label="Инструменты">
+    <button id="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить"><svg viewBox="0 0 24 24"><use href="#i-undo"/></svg></button><button id="redo" title="Вернуть (Ctrl+Y)" aria-label="Вернуть"><svg viewBox="0 0 24 24"><use href="#i-redo"/></svg></button>
+    <span class="sep"></span>
+    <button data-cmd="bold" title="Жирный (Ctrl+B)"><b>Ж</b></button><button data-cmd="italic" title="Курсив (Ctrl+I)"><em>К</em></button><button data-cmd="sub" title="Подзаголовок внутри главы">Подзаголовок</button><button data-cmd="note" class="fnb" title="Сноска к выделенному (Ctrl+Alt+F)">Сноска</button>
+    <i></i>
+    <button id="new" title="Новая книга (Ctrl+N)"><svg viewBox="0 0 24 24"><use href="#i-new"/></svg><span class="lbl">Новая</span></button>
+    <button id="open" title="Открыть fb2, docx или rtf, можно в zip (Ctrl+O)"><svg viewBox="0 0 24 24"><use href="#i-open"/></svg><span class="lbl">Открыть</span></button>
+    <button id="close" title="Закрыть книгу (Ctrl+W)" aria-label="Закрыть книгу"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg><span class="lbl">Закрыть</span></button>
+    <button id="imp" title="Вставить книгу целиком"><svg viewBox="0 0 24 24"><use href="#i-paste"/></svg><span class="lbl">Вставить книгу</span></button>
+    <button id="view" title="Посмотреть готовую книгу (Ctrl+P)" aria-label="Просмотр книги"><svg viewBox="0 0 24 24"><use href="#i-eye"/></svg><span class="lbl">Просмотр</span></button>
+    <button id="save" class="go" title="Сохранить (Ctrl+S)">Сохранить</button><button id="saveAs" title="Сохранить под другим именем (Ctrl+Shift+S)" aria-label="Другие способы сохранения"><svg viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <button id="help" title="Справка (F1)" aria-label="Справка"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span class="lbl">Справка</span></button>
+  </div>
+  <div id="scroll"><div id="sheet"><textarea id="ct" rows="1" aria-label="Название главы" placeholder="Название главы"></textarea><div id="hint" hidden>Этот текст встанет перед первой вложенной главой. Его можно оставить пустым.</div><div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Текст главы" spellcheck="false"></div></div></div>
+  <div id="split" role="separator" aria-orientation="horizontal" aria-label="Высота окна сносок" tabindex="0"></div>
+  <section id="notes" aria-label="Сноски"><div><h2>Сноски этой главы</h2><div id="nl"></div></div></section>
+</main>
+<footer><span id="where"></span><span id="cnt"></span><span id="saved"></span></footer>
+</div>
+<div id="menu" role="menu" hidden></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dImp" aria-labelledby="dIT">
+  <i data-e="x" style="left:-5px"></i><i data-e="x" style="right:-5px"></i><i data-e="y" style="top:-5px"></i><i data-e="y" style="bottom:-5px"></i>
+  <i data-e="xy" style="left:-6px;top:-6px;cursor:nwse-resize"></i><i data-e="xy" style="right:-6px;top:-6px;cursor:nesw-resize"></i><i data-e="xy" style="left:-6px;bottom:-6px;cursor:nesw-resize"></i><i data-e="xy" class="grab" style="right:0;bottom:0;cursor:nwse-resize"></i>
+  <header><h2 id="dIT">Вставить книгу целиком</h2><button data-help title="Справка (F1)" aria-label="Справка"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg></button><button data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></button></header>
+  <div class="in" id="s1"><p>Скопируйте весь текст из Word, PDF или другой программы. Переносы, номера страниц и лишние пробелы уберутся сами.</p><textarea id="raw" aria-label="Текст книги" placeholder="Вставьте текст сюда"></textarea></div>
+  <div class="in" id="s2" hidden><p id="stats"></p><div class="cols"><div><h3>Похоже на заголовки</h3><div id="cands"></div></div><div><h3>Получится такое дерево</h3><div id="res"></div></div></div></div>
+  <div class="foot"><button id="back" hidden>Назад к тексту</button><i style="flex:1"></i><button id="look" hidden>Посмотреть книгу</button><button id="append" hidden>Добавить в конец</button><button id="next" class="go">Найти главы</button><button id="replace" class="go" hidden>Заменить главы</button></div>
+</dialog>
+<dialog id="dView" aria-labelledby="dVT">
+  <header><h2 id="dVT">Просмотр книги</h2><button id="fsm" title="Мельче" aria-label="Мельче">А−</button><button id="fsp" title="Крупнее" aria-label="Крупнее">А+</button><button data-help title="Справка (F1)" aria-label="Справка"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg></button><button data-close aria-label="Закрыть просмотр"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></button></header>
+  <div class="read"><nav id="toc" aria-label="Оглавление"></nav><div id="vs" tabindex="0"><article id="vb"></article></div></div>
+  <div id="vn" role="note" hidden></div>
+</dialog>
+<dialog id="dSave" aria-labelledby="dST">
+  <header><h2 id="dST">Проверка перед сохранением</h2><button data-help title="Справка (F1)" aria-label="Справка"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg></button><button data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></button></header>
+  <div class="in"><div id="checks"></div></div>
+  <div class="foot"><button data-close>Отмена</button><button id="doSave" class="go">Выбрать место и сохранить</button></div>
+</dialog>
+<dialog id="dAsk" aria-labelledby="dAT">
+  <header><h2 id="dAT"></h2></header>
+  <div class="in" id="askText"></div>
+  <div class="foot" id="askBtns"></div>
+</dialog>
+<script src="genres.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

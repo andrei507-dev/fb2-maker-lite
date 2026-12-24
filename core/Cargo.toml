@@ -1,0 +1,12 @@
+[package]
+name = "fb2core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+encoding_rs = "0.8.44"
+serde = { version = "1.0.230", features = ["derive"] }
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
