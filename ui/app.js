@@ -1130,6 +1130,8 @@ function look() {
   root.style.setProperty('--lw', lw);
   document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === (th || (dark.matches ? 'dark' : 'light'))));
   document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === f));
+  $('app').classList.toggle('plain', localStorage.topColor === 'off');
+  $('topOn').checked = localStorage.topColor !== 'off';
   $('fs').textContent = fs; $('lw').value = lw;
   fit();
 }
@@ -1138,6 +1140,7 @@ const size = d => setLook('viewSize', clamp(fs + d, 13, 32));
 setLook('viewSize', localStorage.viewSize || 18);
 $('fsm').onclick = () => size(-1);
 $('fsp').onclick = () => size(1);
+$('topOn').onchange = () => setLook('topColor', $('topOn').checked ? 'on' : 'off');
 $('lw').oninput = () => setLook('lineWidth', $('lw').value);
 $('fonts').onclick = e => { const f = e.target.dataset.font; if (f) setLook('font', f) };
 document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => setLook('theme', b.dataset.themeSet));

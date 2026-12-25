@@ -61,7 +61,7 @@ window.EN = {
   'Название главы': 'Chapter title', 'Текст главы': 'Chapter text', 'Этот текст встанет перед первой вложенной главой. Его можно оставить пустым.': 'This text goes before the first subchapter. You can leave it empty.', 'Вставьте или напишите текст главы. Если вставить всю книгу, программа предложит разбить её на главы.': 'Paste or type the chapter text. If you paste a whole book, the program will offer to split it into chapters.', 'Высота окна сносок': 'Height of the footnote area', 'Сноски': 'Footnotes', 'Сноски этой главы': 'Footnotes in this chapter',
   // вид
   'Аа': 'Aa', 'Вид': 'View', 'Тема, шрифт, размер, ширина строки': 'Theme, font, size, line width', 'Тема': 'Theme', 'Светлая': 'Light', 'Бумага': 'Paper', 'Тёмная': 'Dark',
-  'Размер букв': 'Text size', 'Мельче (Ctrl+−)': 'Smaller (Ctrl+−)', 'Крупнее (Ctrl++)': 'Larger (Ctrl++)', 'Ширина строки': 'Line width', 'Уже': 'Narrower', 'Шире': 'Wider', 'Шрифт': 'Font',
+  'Бирюзовый верх слева': 'Teal top on the left', 'Размер букв': 'Text size', 'Мельче (Ctrl+−)': 'Smaller (Ctrl+−)', 'Крупнее (Ctrl++)': 'Larger (Ctrl++)', 'Ширина строки': 'Line width', 'Уже': 'Narrower', 'Шире': 'Wider', 'Шрифт': 'Font',
   'На весь экран': 'Full screen', 'На весь экран (F11)': 'Full screen (F11)', 'Выйти из полного экрана: F11 или Esc': 'To leave full screen: F11 or Esc', 'Не получилось раскрыть на весь экран': 'Full screen did not work',
   'Это меняет только то, что видите вы. В файл книги шрифт и цвета не записываются.': 'This changes only what you see. The font and colors are not written to the book file.',
   'Открыть файл': 'Open a file', 'Другие способы начать книгу': 'Other ways to start a book',
