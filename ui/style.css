@@ -1,9 +1,9 @@
 :root{color-scheme:light dark;--font:Georgia,"Times New Roman",serif;
---side:light-dark(#0f4a57,#0b2a32);--side2:light-dark(#0a3a45,#071f26);--field:light-dark(#1c5c6a,#143c46);--onside:#f1fafb;--dim:#b5d3d9;
+--side:light-dark(#0f4a57,#0b2a32);--side2:light-dark(#0a3a45,#071f26);--field:light-dark(#1c5c6a,#143c46);--onside:#f1fafb;--dim:#b5d3d9;--left:light-dark(#f1f5f5,#1a2428);--lhov:light-dark(#fff,#222e33);
 --paper:light-dark(#fff,#12191c);--ink:light-dark(#16211f,#e6ecec);--soft:light-dark(#5a6a6c,#9db0b3);--line:light-dark(#d9e1e2,#2b383c);--wash:light-dark(#f1f5f5,#1a2428);
 --hot:light-dark(#c8371b,#ff8a6e);--hotbg:light-dark(#ffe6df,#43211a);--coral:#ff7a5c;--btn:light-dark(#0f4a57,#8fd0dd);--onbtn:light-dark(#fff,#06242b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-theme=paper]{color-scheme:light;--paper:#f6eedc;--ink:#33291c;--soft:#6a5a42;--line:#ddcfb3;--wash:#ede2ca;--hot:#a5310f;--hotbg:#f3d3bd}
+:root[data-theme=paper]{color-scheme:light;--paper:#f6eedc;--ink:#33291c;--soft:#6a5a42;--line:#ddcfb3;--wash:#ede2ca;--hot:#a5310f;--hotbg:#f3d3bd;--left:#f1e8d3;--lhov:#f9f3e4}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
@@ -13,36 +13,41 @@ button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid var(--coral);outline-offset:1px}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 [hidden]{display:none!important}
-#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto/clamp(270px,29vw,370px) minmax(0,1fr)}
-aside{background:var(--side);color:var(--onside);display:flex;flex-direction:column}
-#head{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:0;line-height:1.25}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto/clamp(260px,var(--sw,clamp(270px,29vw,370px)),50vw) minmax(0,1fr)}
+/* Верх с обложкой бирюзовый во всех темах, ниже цвет меняется вместе с темой */
+aside{grid-row:1/3;position:relative;background:var(--left);color:var(--ink);display:flex;flex-direction:column}
+#side{position:absolute;z-index:5;top:0;bottom:0;right:-5px;width:9px;cursor:col-resize;touch-action:none;display:grid;place-items:center}
+#side::after{content:"";width:3px;height:44px;border-radius:2px;background:var(--soft);opacity:.6}
+#side:hover::after,#side:focus-visible::after{opacity:1}
+#head{background:var(--side);color:var(--onside);display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:0;line-height:1.25}
 #head b{display:block;font:600 18px/1.2 Georgia,"Times New Roman",serif;margin-bottom:4px;overflow-wrap:anywhere}
 #head span span{color:var(--dim);font-size:14px}
 .cov{width:46px;aspect-ratio:2/3;border-radius:3px;background:var(--coral) center/cover;flex:none;box-shadow:3px 3px 0 var(--side2)}
-[role=tablist]{display:flex;padding:0 16px 8px;gap:4px}
-[role=tab]{flex:1;border-radius:8px;color:var(--dim);font-weight:500;min-height:42px}
+[role=tablist]{display:flex;padding:8px 16px;gap:4px;border-right:1px solid var(--line)}
+[role=tab]{flex:1;border-radius:8px;color:var(--soft);font-weight:500;min-height:42px}
 /* Полоска как у «Читать дальше» в читалке. Рамка клавиатуры встаёт снаружи с зазором, чтобы их не спутать. */
-[role=tab][aria-selected=true]{background:var(--side2);color:var(--onside);box-shadow:inset 0 0 0 1.5px var(--coral)}
-[role=tab]:focus-visible{outline-color:var(--onside);outline-offset:2px}
-.pane{flex:1;overflow:auto;background:var(--side2);padding:14px 16px;scrollbar-color:var(--field) transparent}
-label{display:block;font-size:14px;color:var(--dim)}
+[role=tab][aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--coral)}
+[role=tab]:focus-visible{outline-color:var(--ink);outline-offset:2px}
+.pane{flex:1;overflow:auto;padding:8px 16px 14px;border-right:1px solid var(--line);scrollbar-color:var(--line) transparent}
+label{display:block;font-size:14px;color:var(--soft)}
 .pane label{margin-bottom:12px}
-.pane input,.pane textarea,.pane select{display:block;width:100%;margin-top:4px;background:var(--field);color:var(--onside);border:0;border-radius:7px;padding:9px 11px;font-size:16px}
+.pane input,.pane textarea,.pane select{display:block;width:100%;margin-top:4px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:16px}
 .pane textarea{resize:vertical;min-height:130px;font-family:Georgia,"Times New Roman",serif}
-.pane option{background:var(--side)}
+.pane option{background:var(--paper)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two.n{grid-template-columns:1fr 76px}
-#drop{display:flex;gap:14px;align-items:center;width:100%;border:1.5px dashed var(--dim);padding:12px;text-align:left;margin-bottom:16px;color:var(--onside);height:auto}
-#drop.over{background:var(--field)}
+#drop{display:flex;gap:14px;align-items:center;width:100%;border:1.5px dashed var(--soft);padding:12px;text-align:left;margin-bottom:16px;height:auto}
+#drop.over{background:var(--lhov)}
 #drop .cov{width:74px;display:grid;place-items:center;box-shadow:none}
-#drop small{display:block;color:var(--dim);font-size:13px;margin-top:3px}
-.link{padding:0 4px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+#drop small{display:block;color:var(--soft);font-size:13px;margin-top:3px}
+.link{padding:0 4px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .web{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
-.web button{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--field);color:var(--onside)}
+.web button{display:flex;align-items:center;justify-content:center;gap:8px}
+.web button,.adds button{background:var(--paper);border:1px solid var(--line)}.web button:hover,.adds button:hover{background:var(--lhov)}
 #web{flex:1 1 auto}#webE{gap:4px;padding:0 8px 0 12px}
 #tree{list-style:none;margin:0 -8px;padding:0}
 #tree li{display:flex;align-items:center;border-radius:7px;min-height:40px;position:relative;user-select:none;padding-left:calc(var(--d)*20px);cursor:pointer}
-#tree li:hover{background:var(--side)}
-#tree li.on{background:var(--onside);color:#0a3a45}
+#tree li:hover{background:var(--lhov)}
+#tree li.on{background:var(--btn);color:var(--onbtn)}
 #tree li .grip{touch-action:none;cursor:grab;width:22px;height:40px;display:grid;place-items:center;opacity:.5}
 #tree li .t{flex:1;padding:8px 2px;line-height:1.25;overflow-wrap:anywhere}
 #tree li.part .t{font-weight:600}
@@ -54,10 +59,10 @@ label{display:block;font-size:14px;color:var(--dim)}
 #tree li.after::before{top:auto;bottom:-2px}
 #tree li.inside{box-shadow:inset 0 0 0 2px var(--coral)}
 #ghost{position:fixed;z-index:50;pointer-events:none;background:var(--coral);color:#2a0c04;padding:7px 12px;border-radius:7px;font-weight:500;max-width:260px}
-.adds{display:flex;gap:8px;margin-top:12px}.adds button{flex:1;background:var(--field)}
-.tip{color:var(--dim);font-size:13px;margin:12px 2px 0}
+.adds{display:flex;gap:8px;margin-top:12px}.adds button{flex:1}
+.tip{color:var(--soft);font-size:13px;margin:12px 2px 0}
 #pB .into{outline:3px solid var(--coral);outline-offset:1px}
-main{display:flex;flex-direction:column;background:var(--paper)}
+main{container-type:inline-size;display:flex;flex-direction:column;background:var(--paper)}
 .bar{display:flex;align-items:center;gap:4px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .bar button{display:flex;align-items:center;gap:7px;padding:0 10px}
 .bar button:hover:not(:disabled),dialog button:hover:not(.go){background:var(--wash)}
@@ -82,8 +87,8 @@ main{display:flex;flex-direction:column;background:var(--paper)}
 .note>button{padding:0;display:grid;place-items:center}
 .note .num{background:var(--hotbg);color:var(--hot);font-weight:600}
 .note textarea{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 11px;font:calc(var(--fs,18px)*.89)/1.45 var(--font);resize:none;width:100%;field-sizing:content;min-height:40px}
-footer{grid-column:1/-1;display:flex;gap:6px 22px;flex-wrap:wrap;padding:7px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--soft);background:var(--paper)}
-footer span:first-child{flex:1 1 300px}
+footer{grid-column:2;display:flex;gap:22px;white-space:nowrap;padding:7px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--soft);background:var(--paper)}
+footer span:first-child{flex:1 1 0;overflow:hidden;text-overflow:ellipsis}
 #menu{position:fixed;z-index:60;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:5px;min-width:230px;box-shadow:0 8px 28px #0004}
 #menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:18px;text-align:left}
 #menu button:hover:not(:disabled),#menu button:focus{background:var(--wash)}
@@ -109,10 +114,10 @@ dialog p{margin:0 0 12px;color:var(--soft)}
 .chk span{flex:1}.chk svg{color:var(--btn)}.chk.bad svg{color:var(--hot)}
 .chk button{text-decoration:underline}
 pre{background:var(--wash);border-radius:9px;padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto;max-height:34vh;margin:14px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-/* Чем уже окно, тем короче кнопки: сначала без значков, потом без подписей */
-@media(max-width:1620px){.bar button{padding:0 7px}.bar button:has(.lbl) svg{display:none}}
-@media(max-width:1440px){.bar .lbl{display:none}.bar button:has(.lbl) svg{display:block}}
-@media(max-width:1080px){.bar{padding:8px}.bar button{padding:0 5px}.sep{margin:0 2px}}
+/* Чем меньше места справа от глав, тем короче кнопки: сначала без значков, потом без подписей */
+@container(max-width:1250px){.bar button{padding:0 7px}.bar button:has(.lbl) svg{display:none}}
+@container(max-width:1070px){.bar .lbl{display:none}.bar button:has(.lbl) svg{display:block}}
+@container(max-width:767px){.bar{padding:8px}.bar button{padding:0 5px}.sep{margin:0 2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Блоки чужих книг, которые редактор показывает, но не правит */
 #ed{white-space:pre-wrap}
@@ -127,7 +132,7 @@ pre{background:var(--wash);border-radius:9px;padding:14px;font:13px/1.5 ui-monos
 #ed .x-empty-line{height:1em}#ed .x-epigraph .x-p{margin-left:30%;font-style:italic}
 #ed a{color:inherit;text-decoration:underline dotted}
 .note small{grid-column:2;color:var(--soft);font-size:13px;margin-top:-4px}
-.pane select optgroup{background:var(--side)}
+.pane select optgroup{background:var(--paper)}
 /* Окно вставки растягивается за любой край и угол */
 #dImp{overflow:visible;width:min(var(--w,980px),98vw);max-width:98vw;max-height:97vh;min-width:min(560px,98vw);min-height:360px}
 #dImp.sized{height:min(var(--h),97vh)}
@@ -211,8 +216,9 @@ pre{background:var(--wash);border-radius:9px;padding:14px;font:13px/1.5 ui-monos
 .read:has(#pLook:not([hidden])){grid-template-columns:clamp(220px,26vw,340px) minmax(0,1fr) 310px}
 dialog [data-look]{display:flex;align-items:center;gap:7px}
 .bar button.keep svg{display:block!important}
-@media(max-width:1440px){.bar .keep .lbl{display:inline}}
-@media(max-width:1275px){.bar .keep .lbl{display:none}}
+@container(max-width:1070px){.bar .keep .lbl{display:inline}}
+@container(max-width:906px){.bar .keep .lbl{display:none}}
 /* В узком окне полоса ложится поверх текста, чтобы он не сжимался в столбик */
-@media(max-width:1100px){#pLook{position:absolute;z-index:4;top:0;right:0;bottom:0;width:310px;box-shadow:-8px 0 28px #0003}.read{position:relative}.read:has(#pLook:not([hidden])){grid-template-columns:clamp(220px,26vw,340px) minmax(0,1fr)}}
-@media(max-width:1130px){.bar{gap:0}.bar button{padding:0 4px}.bar .go{padding:0 10px!important}#openAs,#saveAs{margin-left:0;padding:0}}
+@container(max-width:800px){#pLook{position:absolute;z-index:4;top:0;right:0;bottom:0;width:310px;box-shadow:-8px 0 28px #0003}}
+@media(max-width:1100px){#dView #pLook{position:absolute;z-index:4;top:0;right:0;bottom:0;width:310px;box-shadow:-8px 0 28px #0003}.read{position:relative}.read:has(#pLook:not([hidden])){grid-template-columns:clamp(220px,26vw,340px) minmax(0,1fr)}}
+@container(max-width:804px){.bar{gap:0}.bar button{padding:0 4px}.bar .go{padding:0 10px!important}#openAs,#saveAs{margin-left:0;padding:0}}

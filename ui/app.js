@@ -47,7 +47,8 @@ function writeDraft() {
 function store() { status(); if (!draftT) draftT = setTimeout(writeDraft, 1200) }
 function status() {
   $('saved').textContent = !dirty() ? (B.path ? L('Файл сохранён') : '') : B.path ? L('Есть изменения, не записанные в файл. Черновик хранится') : L('Книга ещё не сохранена в файл. Черновик хранится');
-  $('where').textContent = B.path || L('Новая книга');
+  $('where').textContent = B.path ? B.path.split(/[\\/]/).pop() : L('Новая книга');
+  $('where').title = B.path || '';
   const t = (dirty() ? '• ' : '') + (S.book.title || L('Новая книга')) + ' – ' + APP;
   if (document.title !== t) { document.title = t; window.__TAURI__.window.getCurrentWindow().setTitle(t).catch(() => {}) }
 }
@@ -816,6 +817,20 @@ const setH = h => { nh = Math.max(80, Math.min(h, $('split').parentNode.clientHe
 $('split').onpointerdown = e => { const y = e.clientY, h = nh; $('split').setPointerCapture(e.pointerId); $('split').onpointermove = m => setH(h + y - m.clientY) };
 $('split').onpointerup = $('split').onpointercancel = () => $('split').onpointermove = null;
 $('split').onkeydown = e => { if (e.key === 'ArrowUp') setH(nh + 20); if (e.key === 'ArrowDown') setH(nh - 20) };
+
+/* Ширина левой части. Пределы стоят и в style.css, чтобы запомненная ширина не съела маленькое окно. */
+const setSide = w => {
+  if (w) localStorage.sideWidth = Math.round(Math.max(260, Math.min(w, innerWidth / 2))); else localStorage.removeItem('sideWidth');
+  const s = +localStorage.sideWidth;
+  if (s) $('app').style.setProperty('--sw', s + 'px'); else $('app').style.removeProperty('--sw');
+  fit();
+};
+const sideW = () => $('side').parentNode.offsetWidth;
+$('side').onpointerdown = e => { const x = e.clientX, w = sideW(); $('side').setPointerCapture(e.pointerId); $('side').onpointermove = m => { if (m.clientX !== x || localStorage.sideWidth) setSide(w + m.clientX - x) } };
+$('side').onpointerup = $('side').onpointercancel = () => $('side').onpointermove = null;
+$('side').ondblclick = () => setSide(0);
+$('side').onkeydown = e => { const d = { ArrowLeft: -20, ArrowRight: 20 }[e.key]; if (d) { e.preventDefault(); setSide(sideW() + d) } };
+if (localStorage.sideWidth) $('app').style.setProperty('--sw', +localStorage.sideWidth + 'px');
 
 /* ---------- файлы ---------- */
 /** Показать книгу в окне и начать историю заново. */
