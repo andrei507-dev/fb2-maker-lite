@@ -1103,6 +1103,9 @@ const FONTS = { 'Georgia': 'Georgia,"Times New Roman",serif', 'Cambria': 'Cambri
 const root = document.documentElement, clamp = (v, a, b) => Math.max(a, Math.min(v, b));
 $('fonts').innerHTML = Object.entries(FONTS).map(([n, f]) => `<button data-font="${n}" style='font-family:${f}'>${n}</button>`).join('');
 let fs = 18;
+// Пока тему не выбрали, она такая же, как в Windows.
+const dark = matchMedia('(prefers-color-scheme: dark)');
+dark.onchange = () => look();
 function look() {
   const th = localStorage.theme || '', f = FONTS[localStorage.font] ? localStorage.font : 'Georgia', lw = clamp(+localStorage.lineWidth || 36, 24, 60);
   fs = clamp(+localStorage.viewSize || 18, 13, 32);
@@ -1110,7 +1113,7 @@ function look() {
   root.style.setProperty('--font', FONTS[f]);
   root.style.setProperty('--fs', fs + 'px');
   root.style.setProperty('--lw', lw);
-  document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === th));
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === (th || (dark.matches ? 'dark' : 'light'))));
   document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === f));
   $('fs').textContent = fs; $('lw').value = lw;
   fit();

@@ -188,7 +188,7 @@ footer .link{color:inherit;font-size:13px;min-height:0;padding:0}
 #pLook{position:fixed;z-index:55;width:300px;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:0 8px 28px #0004}
 #pLook h3{font-size:14px;font-weight:400;color:var(--soft);margin:12px 0 5px}#pLook h3:first-child{margin-top:0}
 #pLook label{color:inherit;font-size:inherit}
-.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sw{border:1px solid var(--line);padding:5px 4px;font-size:14px}
 .sw b{display:block;font:600 18px/1.2 Georgia,"Times New Roman",serif}
 #pLook [aria-pressed=true]{outline:2px solid var(--btn);outline-offset:0}
