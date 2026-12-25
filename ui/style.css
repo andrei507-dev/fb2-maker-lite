@@ -18,9 +18,11 @@ aside{background:var(--side);color:var(--onside);display:flex;flex-direction:col
 #head b{display:block;font:600 18px/1.2 Georgia,"Times New Roman",serif;margin-bottom:4px;overflow-wrap:anywhere}
 #head span span{color:var(--dim);font-size:14px}
 .cov{width:46px;aspect-ratio:2/3;border-radius:3px;background:var(--coral) center/cover;flex:none;box-shadow:3px 3px 0 var(--side2)}
-[role=tablist]{display:flex;padding:0 16px;gap:4px}
-[role=tab]{flex:1;border-radius:8px 8px 0 0;color:var(--dim);font-weight:500;min-height:42px}
-[role=tab][aria-selected=true]{background:var(--side2);color:var(--onside)}
+[role=tablist]{display:flex;padding:0 16px 8px;gap:4px}
+[role=tab]{flex:1;border-radius:8px;color:var(--dim);font-weight:500;min-height:42px}
+/* Полоска как у «Читать дальше» в читалке. Рамка клавиатуры встаёт снаружи с зазором, чтобы их не спутать. */
+[role=tab][aria-selected=true]{background:var(--side2);color:var(--onside);box-shadow:inset 0 0 0 1.5px var(--coral)}
+[role=tab]:focus-visible{outline-color:var(--onside);outline-offset:2px}
 .pane{flex:1;overflow:auto;background:var(--side2);padding:14px 16px;scrollbar-color:var(--field) transparent}
 label{display:block;font-size:14px;color:var(--dim)}
 .pane label{margin-bottom:12px}
