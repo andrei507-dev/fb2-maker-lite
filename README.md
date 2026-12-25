@@ -14,7 +14,7 @@
 - **Открывает fb2, docx и rtf**, в том числе из архива zip. Автор, год, описание и обложка из документа заполняются сами.
 - **Перетаскивание из текста налево:** заголовок становится главой, картинка обложкой, строка заполняет поле.
 - **Вид:** светлая, бумажная и тёмная тема, шрифт, размер букв, ширина строки, полный экран по F11.
-- **Два языка:** русский и английский, переключаются внизу справа.
+- **Два языка:** русский и английский, переключаются в «Вид».
 - **Просмотр** готовой книги, проверка перед сохранением, черновик и отмена действий.
 
 Подробная справка встроена в программу: кнопка «Справка» или F1.
@@ -87,6 +87,6 @@ cargo build --release -p fb2-maker
 
 ## English summary
 
-FB2 Maker Lite is a small Windows editor for creating and editing fb2 e-books. Paste a whole book and it cleans the text, finds the chapters and builds a chapter tree you can rearrange by dragging. Footnotes are added with a right click and numbered automatically. It opens fb2, docx and rtf files (also inside zip) and fills in the author, year, description and cover when the document has them. There is a full preview, a check before saving and built-in help. Files are always saved in UTF-8. The interface and the help are available in English and Russian, switch the language at the bottom right.
+FB2 Maker Lite is a small Windows editor for creating and editing fb2 e-books. Paste a whole book and it cleans the text, finds the chapters and builds a chapter tree you can rearrange by dragging. Footnotes are added with a right click and numbered automatically. It opens fb2, docx and rtf files (also inside zip) and fills in the author, year, description and cover when the document has them. There is a full preview, a check before saving and built-in help. Files are always saved in UTF-8. The interface and the help are available in English and Russian, switch the language under “View”.
 
 Download the zip from [Releases](../../releases), unpack and run, no installation needed. The app is not code-signed, so Windows may show a SmartScreen warning on first start. To build it yourself: install [Rust](https://rustup.rs) and Visual Studio Build Tools, then run `cargo build --release -p fb2-maker`. License: [MIT](LICENSE).

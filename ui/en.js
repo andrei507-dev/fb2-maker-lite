@@ -61,7 +61,7 @@ window.EN = {
   // вид
   'Аа': 'Aa', 'Вид': 'View', 'Тема, шрифт, размер, ширина строки': 'Theme, font, size, line width', 'Тема': 'Theme', 'Светлая': 'Light', 'Бумага': 'Paper', 'Тёмная': 'Dark',
   'Размер букв': 'Text size', 'Мельче (Ctrl+−)': 'Smaller (Ctrl+−)', 'Крупнее (Ctrl++)': 'Larger (Ctrl++)', 'Ширина строки': 'Line width', 'Уже': 'Narrower', 'Шире': 'Wider', 'Шрифт': 'Font',
-  'На весь экран': 'Full screen', 'Выйти из полного экрана: F11 или Esc': 'To leave full screen: F11 or Esc', 'Не получилось раскрыть на весь экран': 'Full screen did not work',
+  'На весь экран': 'Full screen', 'На весь экран (F11)': 'Full screen (F11)', 'Выйти из полного экрана: F11 или Esc': 'To leave full screen: F11 or Esc', 'Не получилось раскрыть на весь экран': 'Full screen did not work',
   'Это меняет только то, что видите вы. В файл книги шрифт и цвета не записываются.': 'This changes only what you see. The font and colors are not written to the book file.',
   'Открыть файл': 'Open a file', 'Другие способы начать книгу': 'Other ways to start a book',
   // жанры

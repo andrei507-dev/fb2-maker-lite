@@ -1127,30 +1127,26 @@ $('lw').oninput = () => setLook('lineWidth', $('lw').value);
 $('fonts').onclick = e => { const f = e.target.dataset.font; if (f) setLook('font', f) };
 document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => setLook('theme', b.dataset.themeSet));
 const lookBtns = document.querySelectorAll('[data-look]');
-/** Окошко встаёт под нажатой кнопкой. В просмотре оно переезжает внутрь его окна, иначе осталось бы под ним. */
+/** Полоса справа, как в читалке. В просмотре она переезжает внутрь его окна, иначе осталась бы под ним. */
 function lookPanel(b) {
   const p = $('pLook');
   p.hidden = !b;
   lookBtns.forEach(x => x.setAttribute('aria-expanded', x === b));
-  if (!b) return;
-  (b.closest('dialog') || document.body).append(p);
-  const r = b.getBoundingClientRect();
-  p.style.top = r.bottom + 6 + 'px';
-  p.style.maxHeight = innerHeight - r.bottom - 14 + 'px';
-  p.style.left = clamp(r.right - p.offsetWidth, 6, innerWidth - p.offsetWidth - 6) + 'px';
+  if (b) { (b.closest('dialog')?.querySelector('.read') || document.querySelector('.body')).append(p); place = 'pLook' }
+  fit();
 }
-lookBtns.forEach(b => b.onclick = () => lookPanel($('pLook').hidden ? b : null));
-addEventListener('pointerdown', e => { if (!$('pLook').hidden && !$('pLook').contains(e.target) && !e.target.closest('[data-look]')) lookPanel() }, true);
-addEventListener('resize', () => lookPanel());
-$('dView').addEventListener('close', () => lookPanel());
+lookBtns.forEach(b => b.onclick = () => lookPanel(b.getAttribute('aria-expanded') === 'true' ? null : b));
+$('lookX').onclick = () => lookPanel();
+$('dView').addEventListener('close', () => { if ($('dView').contains($('pLook'))) lookPanel() });
 
 let full = false;
 async function fullScreen(on = !full) {
   try { await window.__TAURI__.window.getCurrentWindow().setFullscreen(on) } catch (e) { return fail(L('Не получилось раскрыть на весь экран'), e) }
   full = on;
+  $('full').setAttribute('aria-pressed', on);
   if (on) toast(L('Выйти из полного экрана: F11 или Esc'));
 }
-$('full').onclick = () => { lookPanel(); fullScreen() };
+$('full').onclick = () => fullScreen();
 const viewNow = () => { if (timer) snap(); return view(docNow(), true) };
 $('view').onclick = viewNow;
 /** Из окна с галочками: какой получится книга, если создать главы прямо сейчас. */
@@ -1195,12 +1191,12 @@ $('lang').onclick = async () => {
 /* ---------- справка ---------- */
 // Какой раздел справки относится к месту, где сейчас пользователь: окно поверх программы, поле, текст или вкладка.
 const TOPICS = { dImp: 'split', dView: 'view', dSave: 'save', dAsk: 'save', notes: 'notes', sheet: 'text', pB: 'book', pC: 'chapters', pLook: 'look' };
-const placed = e => { const p = e.target.closest?.('#notes,#sheet,#pB,#pC'); if (p) place = p.id };
+const placed = e => { const p = e.target.closest?.('#notes,#sheet,#pB,#pC,#pLook'); if (p) place = p.id; else if (place === 'pLook') place = '' };
 addEventListener('focusin', placed);
 addEventListener('pointerdown', placed, true);
 const showHelp = () => {
   const d = [...document.querySelectorAll('dialog[open]')].pop();
-  const p = !$('pLook').hidden ? 'pLook' : d ? d.id : place && !$(place).hidden ? place : $('pB').hidden ? 'pC' : 'pB';
+  const p = place === 'pLook' && !$('pLook').hidden && (!d || d.contains($('pLook'))) ? 'pLook' : d ? d.id : place && !$(place).hidden ? place : $('pB').hidden ? 'pC' : 'pB';
   inv('open_help', { topic: TOPICS[p] }).catch(e => fail(L('Справка не открылась'), e));
 };
 $('help').onclick = showHelp;
@@ -1213,12 +1209,14 @@ $('redo').onclick = () => go(1);
 $('addC').onclick = () => add(false);
 $('addS').onclick = () => add(true);
 addEventListener('keydown', e => {
-  // Esc закрывает по одному: меню, окошко «Вид», окно поверх книги, полный экран.
+  // Esc закрывает по одному: меню, полосу «Вид», окно поверх книги, полный экран.
   if (e.key === 'Escape') {
     const over = !$('menu').hidden || pull;
     $('menu').hidden = true; end(false);
-    if (!$('pLook').hidden) { e.preventDefault(); return lookPanel() }
-    if (full && !over && !document.querySelector('dialog[open]')) { e.preventDefault(); fullScreen(false) }
+    const d = [...document.querySelectorAll('dialog[open]')].pop();
+    if (over) return;
+    if (!$('pLook').hidden && (!d || d.contains($('pLook')))) { e.preventDefault(); return lookPanel() }
+    if (full && !d) { e.preventDefault(); fullScreen(false) }
     return;
   }
   if (e.key === 'F11') { e.preventDefault(); return e.repeat || fullScreen() }

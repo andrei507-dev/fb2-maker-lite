@@ -11,7 +11,7 @@
 <g id="i-paste"><path d="M9 4h6v4H9zM9 6H5v15h14V6h-4M9 13h6M9 17h4"/></g><g id="i-open"><path d="M3 19V5h6l2 3h10v11z"/></g>
 <g id="i-down"><path d="m7 10 5 5 5-5"/></g><g id="i-more"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/></g>
 <g id="i-grip"><path d="M9 6v.01M9 12v.01M9 18v.01M15 6v.01M15 12v.01M15 18v.01" stroke-width="2.6"/></g>
-<g id="i-x"><path d="m6 6 12 12M18 6 6 18"/></g><g id="i-ok"><path d="m5 13 4 4L19 7"/></g><g id="i-warn"><path d="M12 7v6M12 17v.01"/><circle cx="12" cy="12" r="9.5"/></g>
+<g id="i-full"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g><g id="i-x"><path d="m6 6 12 12M18 6 6 18"/></g><g id="i-ok"><path d="m5 13 4 4L19 7"/></g><g id="i-warn"><path d="M12 7v6M12 17v.01"/><circle cx="12" cy="12" r="9.5"/></g>
 <g id="i-new"><path d="M6 3h8l5 5v13H6zM14 3v5h5M12 12v6M9 15h6"/></g><g id="i-pic"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-2 4 4"/></g>
 <g id="i-find"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></g><g id="i-eye"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>
 <g id="i-help"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.4 1-1.4 2.1M12 17.2v.01"/></g>
@@ -51,24 +51,28 @@
     <button id="close" title="Закрыть книгу (Ctrl+W)" aria-label="Закрыть книгу"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg><span class="lbl">Закрыть</span></button>
     <span class="sep"></span>
     <button id="view" title="Посмотреть готовую книгу (Ctrl+P)" aria-label="Просмотр книги"><svg viewBox="0 0 24 24"><use href="#i-eye"/></svg><span class="lbl">Просмотр</span></button>
-    <button data-look title="Тема, шрифт, размер, ширина строки" aria-label="Вид" aria-expanded="false"><span class="aa" aria-hidden="true">Аа</span><span class="lbl">Вид</span></button>
-    <span class="sep"></span>
-    <button id="help" title="Справка (F1)" aria-label="Справка"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span class="lbl">Справка</span></button>
+    <button id="full" title="На весь экран (F11)" aria-label="На весь экран" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#i-full"/></svg></button>
+    <button data-look class="keep" title="Тема, шрифт, размер, ширина строки" aria-label="Вид" aria-expanded="false"><span class="aa" aria-hidden="true">Аа</span><span class="lbl">Вид</span></button>
+    <button id="help" class="keep" title="Справка (F1)" aria-label="Справка"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span class="lbl">Справка</span></button>
   </div>
+  <div class="body"><div class="work">
   <div id="scroll"><div id="sheet"><textarea id="ct" rows="1" aria-label="Название главы" placeholder="Название главы"></textarea><div id="hint" hidden>Этот текст встанет перед первой вложенной главой. Его можно оставить пустым.</div><div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Текст главы" data-empty="Вставьте или напишите текст главы. Если вставить всю книгу, программа предложит разбить её на главы." spellcheck="false"></div></div></div>
   <div id="split" role="separator" aria-orientation="horizontal" aria-label="Высота окна сносок" tabindex="0"></div>
   <section id="notes" aria-label="Сноски"><div><h2>Сноски этой главы</h2><div id="nl"></div></div></section>
-</main>
-<footer><span id="where"></span><span id="cnt"></span><span id="saved"></span><button class="link" id="lang"></button></footer>
-</div>
-<section id="pLook" aria-label="Вид" hidden>
+  </div>
+<section id="pLook" aria-labelledby="lookT" hidden>
+  <div class="top"><h2 id="lookT">Вид</h2><button id="lookX" title="Закрыть" aria-label="Закрыть"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
   <h3>Тема</h3><div class="trio"><button class="sw" data-theme-set="light" style="background:#fff;color:#16211f"><b aria-hidden="true">Аа</b>Светлая</button><button class="sw" data-theme-set="paper" style="background:#f6eedc;color:#33291c"><b aria-hidden="true">Аа</b>Бумага</button><button class="sw" data-theme-set="dark" style="background:#12191c;color:#e6ecec"><b aria-hidden="true">Аа</b>Тёмная</button></div>
   <h3>Размер букв</h3><div class="size"><button id="fsm" title="Мельче (Ctrl+−)" aria-label="Мельче">А−</button><output id="fs"></output><button id="fsp" title="Крупнее (Ctrl++)" aria-label="Крупнее">А+</button></div>
   <h3><label for="lw">Ширина строки</label></h3><input id="lw" type="range" min="24" max="60" step="2"><div class="ends"><span>Уже</span><span>Шире</span></div>
   <h3>Шрифт</h3><div id="fonts"></div>
-  <button id="full"><span>На весь экран</span><small>F11</small></button>
   <p>Это меняет только то, что видите вы. В файл книги шрифт и цвета не записываются.</p>
+  <div class="tongue"><button class="link" id="lang"></button></div>
 </section>
+  </div>
+</main>
+<footer><span id="where"></span><span id="cnt"></span><span id="saved"></span></footer>
+</div>
 <div id="menu" role="menu" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dImp" aria-labelledby="dIT">

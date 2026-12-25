@@ -111,7 +111,7 @@ dialog p{margin:0 0 12px;color:var(--soft)}
 pre{background:var(--wash);border-radius:9px;padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto;max-height:34vh;margin:14px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 /* Чем уже окно, тем короче кнопки: сначала без значков, потом без подписей */
 @media(max-width:1620px){.bar button{padding:0 7px}.bar button:has(.lbl) svg{display:none}}
-@media(max-width:1400px){.bar .lbl{display:none}.bar button:has(.lbl) svg{display:block}}
+@media(max-width:1440px){.bar .lbl{display:none}.bar button:has(.lbl) svg{display:block}}
 @media(max-width:1080px){.bar{padding:8px}.bar button{padding:0 5px}.sep{margin:0 2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Блоки чужих книг, которые редактор показывает, но не правит */
@@ -180,28 +180,39 @@ pre{background:var(--wash);border-radius:9px;padding:14px;font:13px/1.5 ui-monos
 #vn{position:absolute;z-index:3;max-width:min(440px,80%);max-height:45%;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0005;padding:12px 16px;font:16px/1.5 Georgia,"Times New Roman",serif}
 #vn p{margin:0;color:inherit}
 #dAsk{width:min(480px,94vw)}#dAsk .in{white-space:pre-line}
-footer .link{color:inherit;font-size:13px;min-height:0;padding:0}
 
-/* Окошко «Вид» */
+
+/* Полоса «Вид» и кнопки к ней: такие же, как в FB2 Book Lite */
+.body{flex:1;min-height:0;display:flex;position:relative}
+.work{flex:1;display:flex;flex-direction:column;min-height:0}
 .aa{font:600 18px/1 Georgia,"Times New Roman",serif}
 #openAs,#saveAs{padding:0 4px;margin-left:-4px}
-#pLook{position:fixed;z-index:55;width:300px;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:0 8px 28px #0004}
-#pLook h3{font-size:14px;font-weight:400;color:var(--soft);margin:12px 0 5px}#pLook h3:first-child{margin-top:0}
+.bar [aria-expanded=true],.bar [aria-pressed=true],dialog [data-look][aria-expanded=true]{background:var(--wash);box-shadow:inset 0 -2px 0 var(--btn)}
+#pLook{flex:0 0 310px;overflow:auto;background:var(--paper);color:var(--ink);border-left:1px solid var(--line);padding:10px 20px 6px;display:flex;flex-direction:column}
+#pLook .top{display:flex;align-items:center;margin-right:-12px}#pLook h2{flex:1;font:600 18px/1.2 Georgia,"Times New Roman",serif;margin:0}
+#lookX{width:38px;padding:0;display:grid;place-items:center}
+#pLook h3{font-size:14px;font-weight:400;color:var(--soft);margin:10px 0 6px}
 #pLook label{color:inherit;font-size:inherit}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sw{border:1px solid var(--line);padding:5px 4px;font-size:14px}
-.sw b{display:block;font:600 18px/1.2 Georgia,"Times New Roman",serif}
+.sw{border:1px solid var(--line);padding:4px;font-size:15px;min-height:58px}
+.sw b{display:block;font:600 20px/1.2 Georgia,"Times New Roman",serif}
 #pLook [aria-pressed=true]{outline:2px solid var(--btn);outline-offset:0}
 #pLook :focus-visible{outline:2px solid var(--coral);outline-offset:2px}
-.size{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;text-align:center;gap:6px}
-.size button,#full{border:1px solid var(--line)}
-#pLook input{width:100%;height:26px;margin:0;accent-color:var(--btn);display:block}
-.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
-#fonts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-#fonts button{text-align:left;padding:0 8px;min-height:32px;white-space:nowrap}
+.size{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center}
+.size button{border:1px solid var(--line)}.size output{font-size:17px}
+#pLook input{width:100%;height:26px;margin:0;accent-color:var(--btn);display:block;flex:none}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+#fonts{display:flex;flex-direction:column;gap:2px}
+#fonts button{text-align:left;font-size:17px;min-height:32px}
 #pLook button:not(.sw):hover{background:var(--wash)}
-#full{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px}#full small{color:var(--soft)}
-#pLook p{font-size:13px;color:var(--soft);margin:10px 0 0}
-[data-look][aria-expanded=true]{background:var(--wash)}
+#pLook p{font-size:13px;color:var(--soft);margin:14px 0 0}
+.tongue{margin-top:auto;padding-top:8px;text-align:right}.tongue .link{color:var(--soft)}.tongue .link:hover{background:none!important;color:var(--ink)}
+#dView .tongue{display:none}
+.read:has(#pLook:not([hidden])){grid-template-columns:clamp(220px,26vw,340px) minmax(0,1fr) 310px}
 dialog [data-look]{display:flex;align-items:center;gap:7px}
-@media(max-width:980px){.bar{gap:0}.bar button{padding:0 4px}.bar .go{padding:0 10px!important}#openAs,#saveAs{margin-left:0;padding:0}}
+.bar button.keep svg{display:block!important}
+@media(max-width:1440px){.bar .keep .lbl{display:inline}}
+@media(max-width:1275px){.bar .keep .lbl{display:none}}
+/* В узком окне полоса ложится поверх текста, чтобы он не сжимался в столбик */
+@media(max-width:1100px){#pLook{position:absolute;z-index:4;top:0;right:0;bottom:0;width:310px;box-shadow:-8px 0 28px #0003}.read{position:relative}.read:has(#pLook:not([hidden])){grid-template-columns:clamp(220px,26vw,340px) minmax(0,1fr)}}
+@media(max-width:1130px){.bar{gap:0}.bar button{padding:0 4px}.bar .go{padding:0 10px!important}#openAs,#saveAs{margin-left:0;padding:0}}
