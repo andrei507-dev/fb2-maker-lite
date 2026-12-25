@@ -1,9 +1,9 @@
 :root{color-scheme:light dark;--font:Georgia,"Times New Roman",serif;
---side:light-dark(#0f4a57,#0b2a32);--side2:light-dark(#0a3a45,#071f26);--field:light-dark(#1c5c6a,#143c46);--onside:#f1fafb;--dim:#b5d3d9;--left:light-dark(#f1f5f5,#1a2428);--lhov:light-dark(#fff,#222e33);
+--side:light-dark(#0f4a57,#0b2a32);--side2:light-dark(#0a3a45,#071f26);--field:light-dark(#1c5c6a,#143c46);--onside:#f1fafb;--dim:#b5d3d9;--left:light-dark(#f1f5f5,#1a2428);--lhov:light-dark(#fff,#222e33);--mark:light-dark(#dde6e6,#2c3b41);
 --paper:light-dark(#fff,#12191c);--ink:light-dark(#16211f,#e6ecec);--soft:light-dark(#5a6a6c,#9db0b3);--line:light-dark(#d9e1e2,#2b383c);--wash:light-dark(#f1f5f5,#1a2428);
 --hot:light-dark(#c8371b,#ff8a6e);--hotbg:light-dark(#ffe6df,#43211a);--coral:#ff7a5c;--btn:light-dark(#0f4a57,#8fd0dd);--onbtn:light-dark(#fff,#06242b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-theme=paper]{color-scheme:light;--paper:#f6eedc;--ink:#33291c;--soft:#6a5a42;--line:#ddcfb3;--wash:#ede2ca;--hot:#a5310f;--hotbg:#f3d3bd;--left:#f1e8d3;--lhov:#f9f3e4}
+:root[data-theme=paper]{color-scheme:light;--paper:#f6eedc;--ink:#33291c;--soft:#6a5a42;--line:#ddcfb3;--wash:#ede2ca;--hot:#a5310f;--hotbg:#f3d3bd;--left:#f1e8d3;--lhov:#f9f3e4;--mark:#e2d4b3}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
@@ -20,7 +20,7 @@ aside{grid-row:1/3;position:relative;background:var(--left);color:var(--ink);dis
 #side::after{content:"";width:3px;height:44px;border-radius:2px;background:var(--soft);opacity:.6}
 #side:hover::after,#side:focus-visible::after{opacity:1}
 #head{background:var(--side);color:var(--onside);display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:0;line-height:1.25}
-/* Галочка «Бирюзовый верх слева» снята */
+/* Галочка «Бирюзовый цвет» снята */
 .plain #head{background:none;color:inherit;border-right:1px solid var(--line)}.plain #head span span{color:var(--soft)}.plain #head .cov{box-shadow:3px 3px 0 var(--line)}
 #head b{display:block;font:600 18px/1.2 Georgia,"Times New Roman",serif;margin-bottom:4px;overflow-wrap:anywhere}
 #head span span{color:var(--dim);font-size:14px}
@@ -50,6 +50,7 @@ label{display:block;font-size:14px;color:var(--soft)}
 #tree li{display:flex;align-items:center;border-radius:7px;min-height:40px;position:relative;user-select:none;padding-left:calc(var(--d)*20px);cursor:pointer}
 #tree li:hover{background:var(--lhov)}
 #tree li.on{background:var(--btn);color:var(--onbtn)}
+.plain #tree li.on{background:var(--mark);color:var(--ink)}
 #tree li .grip{touch-action:none;cursor:grab;width:22px;height:40px;display:grid;place-items:center;opacity:.5}
 #tree li .t{flex:1;padding:8px 2px;line-height:1.25;overflow-wrap:anywhere}
 #tree li.part .t{font-weight:600}
@@ -71,7 +72,9 @@ main{container-type:inline-size;display:flex;flex-direction:column;background:va
 .bar i{flex:1}.sep{width:1px;height:22px;background:var(--line);margin:0 6px}
 .go{background:var(--btn)!important;color:var(--onbtn);font-weight:500;padding:0 16px!important}
 /* Полоска как у вкладок «Книга» и «Главы» */
-#save{box-shadow:inset 0 0 0 1.5px var(--coral)}#save:focus-visible{outline-color:var(--ink);outline-offset:2px}
+#save{box-shadow:inset 0 0 0 1.5px var(--coral)}
+.plain #save{background:var(--left)!important;color:var(--ink)}.plain #save:hover{background:var(--mark)!important}
+#save:focus-visible{outline-color:var(--ink);outline-offset:2px}
 .fnb{color:var(--hot);font-weight:500}
 #scroll{flex:1;overflow:auto}
 #sheet{max-width:calc(var(--lw,36)*var(--fs,18px) + 80px);margin:0 auto;padding:clamp(20px,4vw,44px) clamp(18px,4vw,40px) 60px}
