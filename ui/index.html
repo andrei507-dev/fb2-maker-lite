@@ -46,11 +46,13 @@
     <button data-cmd="bold" title="Жирный (Ctrl+B)"><b>Ж</b></button><button data-cmd="italic" title="Курсив (Ctrl+I)"><em>К</em></button><button data-cmd="sub" title="Подзаголовок внутри главы">Подзаголовок</button><button data-cmd="note" class="fnb" title="Сноска к выделенному (Ctrl+Alt+F)">Сноска</button>
     <i></i>
     <button id="new" title="Новая книга (Ctrl+N)"><svg viewBox="0 0 24 24"><use href="#i-new"/></svg><span class="lbl">Новая</span></button>
-    <button id="open" title="Открыть fb2, docx или rtf, можно в zip (Ctrl+O)"><svg viewBox="0 0 24 24"><use href="#i-open"/></svg><span class="lbl">Открыть</span></button>
-    <button id="close" title="Закрыть книгу (Ctrl+W)" aria-label="Закрыть книгу"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg><span class="lbl">Закрыть</span></button>
-    <button id="imp" title="Вставить книгу целиком"><svg viewBox="0 0 24 24"><use href="#i-paste"/></svg><span class="lbl">Вставить книгу</span></button>
-    <button id="view" title="Посмотреть готовую книгу (Ctrl+P)" aria-label="Просмотр книги"><svg viewBox="0 0 24 24"><use href="#i-eye"/></svg><span class="lbl">Просмотр</span></button>
+    <button id="open" title="Открыть fb2, docx или rtf, можно в zip (Ctrl+O)"><svg viewBox="0 0 24 24"><use href="#i-open"/></svg><span class="lbl">Открыть</span></button><button id="openAs" title="Другие способы начать книгу" aria-label="Другие способы начать книгу"><svg viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
     <button id="save" class="go" title="Сохранить (Ctrl+S)">Сохранить</button><button id="saveAs" title="Сохранить под другим именем (Ctrl+Shift+S)" aria-label="Другие способы сохранения"><svg viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <button id="close" title="Закрыть книгу (Ctrl+W)" aria-label="Закрыть книгу"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg><span class="lbl">Закрыть</span></button>
+    <span class="sep"></span>
+    <button id="view" title="Посмотреть готовую книгу (Ctrl+P)" aria-label="Просмотр книги"><svg viewBox="0 0 24 24"><use href="#i-eye"/></svg><span class="lbl">Просмотр</span></button>
+    <button data-look title="Тема, шрифт, размер, ширина строки" aria-label="Вид" aria-expanded="false"><span class="aa" aria-hidden="true">Аа</span><span class="lbl">Вид</span></button>
+    <span class="sep"></span>
     <button id="help" title="Справка (F1)" aria-label="Справка"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg><span class="lbl">Справка</span></button>
   </div>
   <div id="scroll"><div id="sheet"><textarea id="ct" rows="1" aria-label="Название главы" placeholder="Название главы"></textarea><div id="hint" hidden>Этот текст встанет перед первой вложенной главой. Его можно оставить пустым.</div><div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Текст главы" data-empty="Вставьте или напишите текст главы. Если вставить всю книгу, программа предложит разбить её на главы." spellcheck="false"></div></div></div>
@@ -59,6 +61,14 @@
 </main>
 <footer><span id="where"></span><span id="cnt"></span><span id="saved"></span><button class="link" id="lang"></button></footer>
 </div>
+<section id="pLook" aria-label="Вид" hidden>
+  <h3>Тема</h3><div class="four"><button class="sw" data-theme-set="" style="background:light-dark(#fff,#12191c);color:light-dark(#16211f,#e6ecec)"><b aria-hidden="true">Аа</b>Как в Windows</button><button class="sw" data-theme-set="light" style="background:#fff;color:#16211f"><b aria-hidden="true">Аа</b>Светлая</button><button class="sw" data-theme-set="paper" style="background:#f6eedc;color:#33291c"><b aria-hidden="true">Аа</b>Бумага</button><button class="sw" data-theme-set="dark" style="background:#12191c;color:#e6ecec"><b aria-hidden="true">Аа</b>Тёмная</button></div>
+  <h3>Размер букв</h3><div class="size"><button id="fsm" title="Мельче (Ctrl+−)" aria-label="Мельче">А−</button><output id="fs"></output><button id="fsp" title="Крупнее (Ctrl++)" aria-label="Крупнее">А+</button></div>
+  <h3><label for="lw">Ширина строки</label></h3><input id="lw" type="range" min="24" max="60" step="2"><div class="ends"><span>Уже</span><span>Шире</span></div>
+  <h3>Шрифт</h3><div id="fonts"></div>
+  <button id="full"><span>На весь экран</span><small>F11</small></button>
+  <p>Это меняет только то, что видите вы. В файл книги шрифт и цвета не записываются.</p>
+</section>
 <div id="menu" role="menu" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dImp" aria-labelledby="dIT">
@@ -70,7 +80,7 @@
   <div class="foot"><button id="back" hidden>Назад к тексту</button><i style="flex:1"></i><button id="look" hidden>Посмотреть книгу</button><button id="append" hidden>Добавить в конец</button><button id="next" class="go">Найти главы</button><button id="replace" class="go" hidden>Заменить главы</button></div>
 </dialog>
 <dialog id="dView" aria-labelledby="dVT">
-  <header><h2 id="dVT">Просмотр книги</h2><button id="fsm" title="Мельче" aria-label="Мельче">А−</button><button id="fsp" title="Крупнее" aria-label="Крупнее">А+</button><button data-help title="Справка (F1)" aria-label="Справка"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg></button><button data-close aria-label="Закрыть просмотр"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></button></header>
+  <header><h2 id="dVT">Просмотр книги</h2><button data-look title="Тема, шрифт, размер, ширина строки" aria-label="Вид" aria-expanded="false"><span class="aa" aria-hidden="true">Аа</span><span class="lbl">Вид</span></button><button data-help title="Справка (F1)" aria-label="Справка"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg></button><button data-close aria-label="Закрыть просмотр"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></button></header>
   <div class="read"><nav id="toc" aria-label="Оглавление"></nav><div id="vs" tabindex="0"><article id="vb"></article></div></div>
   <div id="vn" role="note" hidden></div>
 </dialog>

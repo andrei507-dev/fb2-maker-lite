@@ -430,7 +430,7 @@ function apply(rep) {
   toast(F('Готово: {0} в дереве', plural(n, 'раздел', 'раздела', 'разделов')), L('Отменить'), () => go(-1));
 }
 $('cands').onchange = async e => { on[e.target.dataset.n] = e.target.checked; const f = e.target.id; await preview(); $(f)?.focus() };
-$('imp').onclick = () => { docPath = ''; step(1); $('dImp').showModal(); $('raw').focus() };
+const pasteBook = () => { docPath = ''; step(1); $('dImp').showModal(); $('raw').focus() };
 $('next').onclick = step2;
 $('back').onclick = () => step(1);
 $('append').onclick = () => apply(false);
@@ -1096,11 +1096,58 @@ $('dView').addEventListener('click', e => {
 });
 // Большая книга не должна занимать память, когда просмотр закрыт.
 $('dView').addEventListener('close', () => { $('vb').replaceChildren(); vHeads = []; vNotes = {} });
-let fs = Math.max(13, Math.min(+localStorage.viewSize || 18, 32));
-const size = d => { fs = Math.max(13, Math.min(fs + d, 32)); localStorage.viewSize = fs; $('vb').style.setProperty('--fs', fs + 'px') };
-size(0);
+
+/* ---------- вид ---------- */
+// Меняет только показ в редакторе и просмотре, в книгу не попадает.
+const FONTS = { 'Georgia': 'Georgia,"Times New Roman",serif', 'Cambria': 'Cambria,Georgia,serif', 'Times New Roman': '"Times New Roman",Times,serif', 'Segoe UI': '"Segoe UI",system-ui,sans-serif', 'Verdana': 'Verdana,Geneva,sans-serif' };
+const root = document.documentElement, clamp = (v, a, b) => Math.max(a, Math.min(v, b));
+$('fonts').innerHTML = Object.entries(FONTS).map(([n, f]) => `<button data-font="${n}" style='font-family:${f}'>${n}</button>`).join('');
+let fs = 18;
+function look() {
+  const th = localStorage.theme || '', f = FONTS[localStorage.font] ? localStorage.font : 'Georgia', lw = clamp(+localStorage.lineWidth || 36, 24, 60);
+  fs = clamp(+localStorage.viewSize || 18, 13, 32);
+  if (th) root.dataset.theme = th; else delete root.dataset.theme;
+  root.style.setProperty('--font', FONTS[f]);
+  root.style.setProperty('--fs', fs + 'px');
+  root.style.setProperty('--lw', lw);
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === th));
+  document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === f));
+  $('fs').textContent = fs; $('lw').value = lw;
+  fit();
+}
+const setLook = (k, v) => { localStorage[k] = v; look() };
+const size = d => setLook('viewSize', clamp(fs + d, 13, 32));
+setLook('viewSize', localStorage.viewSize || 18);
 $('fsm').onclick = () => size(-1);
 $('fsp').onclick = () => size(1);
+$('lw').oninput = () => setLook('lineWidth', $('lw').value);
+$('fonts').onclick = e => { const f = e.target.dataset.font; if (f) setLook('font', f) };
+document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => setLook('theme', b.dataset.themeSet));
+const lookBtns = document.querySelectorAll('[data-look]');
+/** Окошко встаёт под нажатой кнопкой. В просмотре оно переезжает внутрь его окна, иначе осталось бы под ним. */
+function lookPanel(b) {
+  const p = $('pLook');
+  p.hidden = !b;
+  lookBtns.forEach(x => x.setAttribute('aria-expanded', x === b));
+  if (!b) return;
+  (b.closest('dialog') || document.body).append(p);
+  const r = b.getBoundingClientRect();
+  p.style.top = r.bottom + 6 + 'px';
+  p.style.maxHeight = innerHeight - r.bottom - 14 + 'px';
+  p.style.left = clamp(r.right - p.offsetWidth, 6, innerWidth - p.offsetWidth - 6) + 'px';
+}
+lookBtns.forEach(b => b.onclick = () => lookPanel($('pLook').hidden ? b : null));
+addEventListener('pointerdown', e => { if (!$('pLook').hidden && !$('pLook').contains(e.target) && !e.target.closest('[data-look]')) lookPanel() }, true);
+addEventListener('resize', () => lookPanel());
+$('dView').addEventListener('close', () => lookPanel());
+
+let full = false;
+async function fullScreen(on = !full) {
+  try { await window.__TAURI__.window.getCurrentWindow().setFullscreen(on) } catch (e) { return fail(L('Не получилось раскрыть на весь экран'), e) }
+  full = on;
+  if (on) toast(L('Выйти из полного экрана: F11 или Esc'));
+}
+$('full').onclick = () => { lookPanel(); fullScreen() };
 const viewNow = () => { if (timer) snap(); return view(docNow(), true) };
 $('view').onclick = viewNow;
 /** Из окна с галочками: какой получится книга, если создать главы прямо сейчас. */
@@ -1110,6 +1157,7 @@ $('look').onclick = async () => {
 };
 $('new').onclick = newBook;
 $('open').onclick = () => openBook();
+$('openAs').onclick = () => { const r = $('openAs').getBoundingClientRect(); menu(r.right - 240, r.bottom + 4, [[L('Открыть файл'), () => openBook(), 'Ctrl+O'], [L('Вставить книгу целиком'), pasteBook]]) };
 $('close').onclick = closeBook;
 $('save').onclick = () => save();
 $('saveAs').onclick = () => { const r = $('saveAs').getBoundingClientRect(); menu(r.right - 240, r.bottom + 4, [[L('Сохранить'), () => save(), 'Ctrl+S'], [L('Сохранить как…'), () => save(true), 'Ctrl+Shift+S'], [L('Проверить книгу'), () => report(false)]]) };
@@ -1143,13 +1191,13 @@ $('lang').onclick = async () => {
 
 /* ---------- справка ---------- */
 // Какой раздел справки относится к месту, где сейчас пользователь: окно поверх программы, поле, текст или вкладка.
-const TOPICS = { dImp: 'split', dView: 'view', dSave: 'save', dAsk: 'save', notes: 'notes', sheet: 'text', pB: 'book', pC: 'chapters' };
+const TOPICS = { dImp: 'split', dView: 'view', dSave: 'save', dAsk: 'save', notes: 'notes', sheet: 'text', pB: 'book', pC: 'chapters', pLook: 'look' };
 const placed = e => { const p = e.target.closest?.('#notes,#sheet,#pB,#pC'); if (p) place = p.id };
 addEventListener('focusin', placed);
 addEventListener('pointerdown', placed, true);
 const showHelp = () => {
   const d = [...document.querySelectorAll('dialog[open]')].pop();
-  const p = d ? d.id : place && !$(place).hidden ? place : $('pB').hidden ? 'pC' : 'pB';
+  const p = !$('pLook').hidden ? 'pLook' : d ? d.id : place && !$(place).hidden ? place : $('pB').hidden ? 'pC' : 'pB';
   inv('open_help', { topic: TOPICS[p] }).catch(e => fail(L('Справка не открылась'), e));
 };
 $('help').onclick = showHelp;
@@ -1162,11 +1210,21 @@ $('redo').onclick = () => go(1);
 $('addC').onclick = () => add(false);
 $('addS').onclick = () => add(true);
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { $('menu').hidden = true; end(false) }
+  // Esc закрывает по одному: меню, окошко «Вид», окно поверх книги, полный экран.
+  if (e.key === 'Escape') {
+    const over = !$('menu').hidden || pull;
+    $('menu').hidden = true; end(false);
+    if (!$('pLook').hidden) { e.preventDefault(); return lookPanel() }
+    if (full && !over && !document.querySelector('dialog[open]')) { e.preventDefault(); fullScreen(false) }
+    return;
+  }
+  if (e.key === 'F11') { e.preventDefault(); return e.repeat || fullScreen() }
   if (e.key === 'F1') { e.preventDefault(); return e.repeat || showHelp() }
   // Обновление страницы для программы бессмысленно.
   if (e.key === 'F5' || e.ctrlKey && e.code === 'KeyR') return e.preventDefault();
   if (!e.ctrlKey) return;
+  const step = { Equal: 1, NumpadAdd: 1, Minus: -1, NumpadSubtract: -1 }[e.code];
+  if (step) { e.preventDefault(); return size(step) }
   const k = e.code, own = { KeyS: 1, KeyO: 1, KeyN: 1, KeyP: 1, KeyW: 1 }[k];
   if (own) e.preventDefault();
   if (document.querySelector('dialog[open]')) return;
@@ -1201,7 +1259,9 @@ function all(stay) { book(); tree(); chapter(stay); btns(); status() }
     await saveBase();
     setTab('B');
   }
-  window.__TAURI__.window.getCurrentWindow().onCloseRequested(async () => {
+  window.__TAURI__.window.getCurrentWindow().onCloseRequested(async ev => {
+    // Сначала Rust выходит из полного экрана и закрывает окно ещё раз, чтобы запомнился обычный размер.
+    if (full) { full = false; return ev.preventDefault() }
     if (timer) snap();
     await Promise.race([writeDraft(), new Promise(r => setTimeout(r, 4000))]);
   });

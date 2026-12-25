@@ -4,6 +4,10 @@
   const box = document.getElementById('page'), list = document.getElementById('topics');
   const { topic, name, version } = window.HELP || {};
   if (name) document.title += ' – ' + name;
+  // Тема та же, что выбрана в окошке «Вид», и меняется вместе с ней.
+  const theme = () => { const t = localStorage.theme; if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme };
+  theme();
+  addEventListener('storage', theme);
   document.querySelector('[data-app]').textContent = name;
   document.querySelector('[data-ver]').textContent = version;
   const parts = [...box.children], tabs = parts.map(s => {

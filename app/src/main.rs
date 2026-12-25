@@ -162,6 +162,13 @@ fn main() {
             // Справка закрывается вместе с программой.
             let app = app.handle().clone();
             main.on_window_event(move |e| {
+                // Из полного экрана сначала выходим, иначе размер экрана запомнится как размер окна.
+                if let (tauri::WindowEvent::CloseRequested { api, .. }, Some(w)) = (e, app.get_webview_window("main")) {
+                    if w.is_fullscreen().unwrap_or(false) && w.set_fullscreen(false).is_ok() {
+                        api.prevent_close();
+                        let _ = w.close();
+                    }
+                }
                 if let (tauri::WindowEvent::Destroyed, Some(w)) = (e, app.get_webview_window("help")) {
                     let _ = w.destroy();
                 }
